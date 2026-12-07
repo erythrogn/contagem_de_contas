@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro" data-densidade="padrao">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padronização de Documentos e Evidências</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+--canvas:#F4F6F9;
+--superficie:#FFFFFF;
+--borda:#DCE2EA;
+--secundaria:#EEF2F6;
+--primaria:#6C8EAD;
+--primaria-hover:#587998;
+--primaria-suave:#E3ECF5;
+--texto:#242E38;
+--texto-medio:#5E6C7B;
+--texto-claro:#9AA6B2;
+--texto-sobre-primaria:#FFFFFF;
+--fundo-folha:#E8EDF3;
+--raio:4px;
+--altura-cabecalho:60px;
+--fonte:'Inter','Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+--fonte-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+[data-tema="escuro"]{
+--canvas:#141A21;
+--superficie:#1C242E;
+--borda:#2C3846;
+--secundaria:#232D39;
+--primaria:#8CA9C4;
+--primaria-hover:#A3BCD3;
+--primaria-suave:#263548;
+--texto:#E4E9EF;
+--texto-medio:#A3AFBD;
+--texto-claro:#748291;
+--texto-sobre-primaria:#141A21;
+--fundo-folha:#0F141A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--canvas);color:var(--texto);font-family:var(--fonte);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,p{margin:0}
+.cabecalho{position:fixed;top:0;left:0;right:0;height:var(--altura-cabecalho);background:var(--superficie);border-bottom:1px solid var(--borda);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;z-index:10}
+.cabecalho-titulo h1{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.cabecalho-titulo p{font-size:12px;color:var(--texto-medio)}
+.cabecalho-acoes{display:flex;align-items:center;gap:8px}
+.cabecalho-controles{display:flex;align-items:center;gap:8px;margin-right:8px}
+.app{position:fixed;top:var(--altura-cabecalho);left:0;right:0;bottom:0;display:grid;grid-template-columns:45% 55%}
+.painel-editor{overflow-y:auto;border-right:1px solid var(--borda);padding:20px}
+.painel-visualizacao{overflow-y:auto;background:var(--fundo-folha);padding:28px 24px;display:flex;justify-content:center;align-items:flex-start}
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--borda);background:var(--superficie);border-radius:var(--raio);cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s}
+.botao:hover{border-color:var(--primaria);background:var(--primaria-suave)}
+.botao-primario{background:var(--primaria);border-color:var(--primaria);color:var(--texto-sobre-primaria)}
+.botao-primario:hover{background:var(--primaria-hover);border-color:var(--primaria-hover)}
+.botao-discreto{background:transparent;border-color:transparent}
+.botao-discreto:hover{background:var(--secundaria);border-color:transparent}
+.botao-icone{width:28px;padding:0}
+.botao[disabled]{opacity:.35;cursor:not-allowed;background:var(--superficie);border-color:var(--borda)}
+.icone{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bloco{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);padding:16px;margin-bottom:16px}
+.bloco-cabecalho{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.bloco-titulo{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-medio)}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.campo-largo{grid-column:1/-1}
+.campo>label{font-size:12px;color:var(--texto-medio);font-weight:500}
+.entrada{height:36px;width:100%;min-width:0;padding:0 10px;background:var(--secundaria);border:1px solid var(--borda);border-radius:var(--raio);outline:none}
+textarea.entrada{height:auto;min-height:84px;padding:8px 10px;resize:vertical;line-height:1.5}
+select.entrada{cursor:pointer}
+.entrada:focus{border-color:var(--primaria);background:var(--superficie)}
+.entrada::placeholder{color:var(--texto-claro)}
+.entrada-mono,.mono{font-family:var(--fonte-mono);font-variant-numeric:tabular-nums}
+.codigo-linha{display:flex;gap:6px}
+.codigo-linha .entrada{flex:1}
+.ajuda{font-size:12px;color:var(--texto-claro)}
+.acoes-ordem{display:flex;gap:4px}
+.bloco-texto{border:1px solid var(--borda);border-radius:var(--raio);padding:12px;margin-top:10px;background:var(--superficie)}
+.bloco-texto-cabecalho{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bloco-texto-rotulo{font-size:12px;font-weight:600}
+.zona-soltar{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px dashed var(--texto-claro);border-radius:var(--raio);padding:22px 16px;text-align:center;cursor:pointer;color:var(--texto-medio);transition:border-color .15s,background .15s}
+.zona-soltar:hover,.zona-soltar.ativa{border-color:var(--primaria);background:var(--primaria-suave)}
+.zona-soltar strong{color:var(--texto);font-weight:600}
+.zona-soltar input{display:none}
+.aviso{font-size:12px;color:var(--texto-medio);padding:8px 10px;margin-top:12px;border:1px solid var(--borda);border-radius:var(--raio);background:var(--primaria-suave)}
+.aviso[hidden]{display:none}
+.lista-anexos{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.cartao-anexo{display:grid;grid-template-columns:72px 1fr;gap:12px;border:1px solid var(--borda);border-radius:var(--raio);padding:10px;background:var(--superficie)}
+.cartao-anexo img{width:72px;height:72px;object-fit:cover;border:1px solid var(--borda);border-radius:var(--raio)}
+.cartao-anexo-corpo{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cartao-anexo-topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.posicao{font-family:var(--fonte-mono);font-size:12px;color:var(--texto-medio);font-variant-numeric:tabular-nums}
+.marcador{font-size:11px;color:var(--primaria);font-weight:600;margin-left:4px}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--borda);border-radius:999px;background:var(--primaria-suave);color:var(--primaria);font-size:12px;font-weight:500}
+.barra-arquivo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.barra-arquivo .acoes{display:flex;gap:8px}
+.indicador-salvo{font-size:12px;color:var(--texto-medio);display:inline-flex;align-items:center;gap:6px}
+.indicador-salvo::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primaria)}
+.notificacao{position:fixed;left:20px;bottom:20px;max-width:420px;padding:10px 14px;background:var(--superficie);border:1px solid var(--borda);border-radius:var(--raio);font-size:13px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:20}
+.notificacao.visivel{opacity:1;transform:none}
+[data-densidade="compacta"] .bloco{padding:10px 12px;margin-bottom:10px}
+[data-densidade="compacta"] .entrada{height:30px;font-size:13px}
+[data-densidade="compacta"] textarea.entrada{min-height:64px}
+[data-densidade="compacta"] .bloco-cabecalho{margin-bottom:8px}
+[data-densidade="compacta"] .campo{gap:4px}
+.folha{width:210mm;min-height:297mm;max-width:100%;background:#FFFFFF;color:#242E38;border:1px solid #DCE2EA;padding:18mm 18mm 14mm;display:flex;flex-direction:column;font-size:10.5pt;line-height:1.55;align-self:flex-start}
+.folha-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px;border-bottom:2px solid #6C8EAD;font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:#5E6C7B;margin-bottom:12px}
+.folha-status{display:inline-block;padding:1px 8px;border:1px solid #DCE2EA;background:#E3ECF5;color:#587998;border-radius:999px;font-size:8pt;letter-spacing:.04em}
+.folha-meta{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #DCE2EA;border-left:1px solid #DCE2EA;margin-bottom:22px}
+.folha-meta div{padding:7px 9px;border-right:1px solid #DCE2EA;border-bottom:1px solid #DCE2EA;min-width:0}
+.folha-meta span{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.06em;color:#5E6C7B;margin-bottom:2px}
+.folha-meta strong{display:block;font-weight:500;font-size:10pt;overflow-wrap:anywhere}
+.folha-titulo{font-size:17pt;font-weight:600;letter-spacing:-0.015em;line-height:1.25;margin-bottom:20px;overflow-wrap:anywhere}
+.folha-secao{margin-bottom:18px;break-inside:avoid;page-break-inside:avoid}
+.folha-secao h2{font-size:8.5pt;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:#5E6C7B;padding-bottom:4px;margin-bottom:8px;border-bottom:1px solid #DCE2EA}
+.folha-secao p{white-space:pre-wrap;overflow-wrap:anywhere}
+.folha-secao .vazio{color:#9AA6B2;font-style:italic}
+.folha-evidencias{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.figura{margin:0;break-inside:avoid;page-break-inside:avoid}
+.figura-quadro{aspect-ratio:4/3;border:1px solid #DCE2EA;background:#F4F6F9;overflow:hidden}
+.figura-quadro img{width:100%;height:100%;object-fit:cover;display:block}
+.figura figcaption{margin-top:5px;font-size:9pt;line-height:1.35;overflow-wrap:anywhere}
+.figura figcaption .numero{font-family:var(--fonte-mono);color:#5E6C7B;font-weight:500}
+.pendente{color:#9AA6B2;font-style:italic}
+.folha-rodape{margin-top:auto;padding-top:26px;break-inside:avoid;page-break-inside:avoid}
+.folha-carimbo{font-family:var(--fonte-mono);font-size:7.5pt;color:#5E6C7B;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.folha-assinaturas{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.folha-assinaturas div{border-top:1px solid #242E38;padding-top:4px;font-size:8.5pt;color:#5E6C7B;margin-top:34px}
+@page{size:A4;margin:0}
+@media print{
+html,body{height:auto;background:#FFFFFF}
+.cabecalho,.painel-editor,.notificacao{display:none!important}
+.app{position:static;display:block}
+.painel-visualizacao{overflow:visible;background:#FFFFFF;padding:0;display:block}
+.folha{width:100%;min-height:0;height:auto;border:0;padding:14mm 16mm 12mm;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (max-width:960px){
+.cabecalho{position:sticky;top:0;height:auto;min-height:var(--altura-cabecalho);flex-wrap:wrap;padding:10px 16px}
+.app{position:static;display:block}
+.painel-editor{overflow:visible;border-right:0;border-bottom:1px solid var(--borda)}
+.painel-visualizacao{overflow:visible;padding:16px 8px}
+.folha{padding:12mm 10mm}
+.cabecalho-acoes{flex-wrap:wrap}
+}
+@media (max-width:640px){
+.grade{grid-template-columns:1fr}
+.folha-evidencias{grid-template-columns:1fr}
+.folha-meta{grid-template-columns:1fr 1fr}
+.folha{min-height:0}
+.cabecalho-controles{margin-right:0}
+}
+</style>
+</head>
+<body>
+<header class="cabecalho">
+<div class="cabecalho-titulo">
+<h1>Padronização de Documentos e Evidências</h1>
+<p>Elaboração de relatórios, checklists, termos e atas operacionais</p>
+</div>
+<div class="cabecalho-acoes">
+<div class="cabecalho-controles">
+<select id="seletorDensidade" class="entrada" aria-label="Densidade da interface" style="width:auto;height:32px">
+<option value="padrao">Densidade padrão</option>
+<option value="compacta">Densidade compacta</option>
+</select>
+<button id="alternarTema" class="botao botao-discreto" type="button">Tema escuro</button>
+</div>
+<button id="limparCampos" class="botao" type="button">Limpar Campos</button>
+<button id="salvarRascunho" class="botao" type="button">Salvar Rascunho Local</button>
+<button id="imprimir" class="botao botao-primario" type="button">Exportar PDF / Imprimir</button>
+</div>
+</header>
+<main class="app">
+<section class="painel-editor" id="painelEditor"></section>
+<section class="painel-visualizacao"><article class="folha" id="folha" aria-label="Pré-visualização em folha A4"></article></section>
+</main>
+<input type="file" id="importarJson" accept="application/json,.json" hidden>
+<div id="notificacao" class="notificacao" role="status" aria-live="polite"></div>
+<script>
+const CHAVE_RASCUNHO='padronizacao.rascunho.v1';
+const CHAVE_PREFERENCIAS='padronizacao.preferencias.v1';
+const LIMITE_LADO_IMAGEM=1600;
+const QUALIDADE_IMAGEM=0.85;
+const TIPOS_DOCUMENTO={'Relatório de Evidência':'REL','Checklist Técnico':'CHK','Termo de Entrega':'TER','Ata Operacional':'ATA'};
+const STATUS_DOCUMENTO=['Rascunho','Em Revisão','Concluído'];
+const BLOCOS_TEXTO=[
+{id:'objetivo',rotulo:'Objetivo / Contexto',dica:'Finalidade da atividade e contexto em que foi realizada.'},
+{id:'descricao',rotulo:'Descrição Detalhada da Execução',dica:'Etapas executadas, em ordem, com parâmetros e resultados.'},
+{id:'observacoes',rotulo:'Observações Técnicas',dica:'Limitações, riscos, decisões técnicas e pendências.'}
+];
+const ICONES={
+subir:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+descer:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+remover:'<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12h10l1-12"/><path d="M9 7V4h6v3"/>',
+gerar:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',
+exportar:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>',
+importar:'<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/>',
+imagem:'<rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/>'
+};
+let estado;
+let preferencias={tema:'claro',densidade:'padrao'};
+let temporizadorSalvamento=null;
+let temporizadorNotificacao=null;
+let textoIndicador='Novo documento';
+function hojeIso(){
+const agora=new Date();
+return new Date(agora.getTime()-agora.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function gerarCodigo(tipo){
+const prefixo=TIPOS_DOCUMENTO[tipo]||'DOC';
+const alfabeto='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+let sufixo='';
+for(let i=0;i<4;i++){sufixo+=alfabeto[Math.floor(Math.random()*alfabeto.length)];}
+return `${prefixo}-${hojeIso().replace(/-/g,'')}-${sufixo}`;
+}
+function novoId(){return Math.random().toString(36).slice(2,10);}
+function escapar(valor){
+return String(valor??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function formatarData(iso){
+const partes=String(iso||'').split('-');
+return partes.length===3&&partes[0]?`${partes[2]}/${partes[1]}/${partes[0]}`:'Não informada';
+}
+function horaAtual(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function nomeDoArquivo(){return (estado.codigo||'documento').replace(/[^A-Za-z0-9_-]+/g,'-');}
+function opcoes(lista,atual){
+return lista.map(v=>`<option value="${escapar(v)}"${v===atual?' selected':''}>${escapar(v)}</option>`).join('');
+}
+function textoPendencias(quantidade){
+if(!quantidade)return '';
+return `${quantidade} ${quantidade===1?'legenda pendente':'legendas pendentes'} de preenchimento obrigatório.`;
+}
+function iconeSvg(nome){
+return `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[nome]||''}</svg>`;
+}
+function botaoIcone(acao,indice,nome,rotulo,desabilitado){
+return `<button type="button" class="botao botao-icone botao-discreto" data-acao="${acao}" data-indice="${indice}" title="${rotulo}" aria-label="${rotulo}"${desabilitado?' disabled':''}>${iconeSvg(nome)}</button>`;
+}
+function normalizarBlocos(origem){
+const recebidos=Array.isArray(origem)?origem:[];
+const usados=new Set();
+const ordenados=[];
+recebidos.forEach(bloco=>{
+const padrao=BLOCOS_TEXTO.find(x=>x.id===(bloco&&bloco.id));
+if(padrao&&!usados.has(padrao.id)){
+usados.add(padrao.id);
+ordenados.push({id:padrao.id,conteudo:String(bloco.conteudo??'')});
+}
+});
+BLOCOS_TEXTO.forEach(padrao=>{
+if(!usados.has(padrao.id))ordenados.push({id:padrao.id,conteudo:''});
+});
+return ordenados;
+}
+function criarEstadoPadrao(){
+const tipo='Relatório de Evidência';
+return {tipo,codigo:gerarCodigo(tipo),data:hojeIso(),responsavel:'',setor:'',status:'Rascunho',titulo:'',blocos:normalizarBlocos([]),imagens:[]};
+}
+function normalizarEstado(dados){
+const base=criarEstadoPadrao();
+if(!dados||typeof dados!=='object')return base;
+const texto=chave=>typeof dados[chave]==='string'?dados[chave]:base[chave];
+return {
+tipo:Object.keys(TIPOS_DOCUMENTO).includes(dados.tipo)?dados.tipo:base.tipo,
+codigo:texto('codigo')||base.codigo,
+data:texto('data'),
+responsavel:texto('responsavel'),
+setor:texto('setor'),
+status:STATUS_DOCUMENTO.includes(dados.status)?dados.status:base.status,
+titulo:texto('titulo'),
+blocos:normalizarBlocos(dados.blocos),
+imagens:(Array.isArray(dados.imagens)?dados.imagens:[])
+.filter(i=>i&&typeof i.src==='string'&&i.src.startsWith('data:image/'))
+.map(i=>({id:typeof i.id==='string'?i.id:novoId(),src:i.src,legenda:typeof i.legenda==='string'?i.legenda:''}))
+};
+}
+function definirIndicador(texto){
+textoIndicador=texto;
+const el=document.getElementById('indicadorSalvo');
+if(el)el.textContent=texto;
+}
+function salvarRascunho(manual){
+try{
+localStorage.setItem(CHAVE_RASCUNHO,JSON.stringify(estado));
+}catch(erro){
+notificar('Não foi possível salvar: o armazenamento do navegador está cheio. Remova algumas imagens ou exporte o documento em JSON.');
+return false;
+}
+definirIndicador(manual?`Rascunho salvo às ${horaAtual()}`:'Salvo automaticamente');
+return true;
+}
+function agendarSalvamento(){
+clearTimeout(temporizadorSalvamento);
+temporizadorSalvamento=setTimeout(()=>salvarRascunho(false),400);
+}
+function carregarRascunho(){
+try{
+const bruto=localStorage.getItem(CHAVE_RASCUNHO);
+if(!bruto)return false;
+estado=normalizarEstado(JSON.parse(bruto));
+return true;
+}catch(erro){
+return false;
+}
+}
+function carregarPreferencias(){
+try{
+const dados=JSON.parse(localStorage.getItem(CHAVE_PREFERENCIAS)||'{}');
+if(dados.tema==='escuro'||dados.tema==='claro')preferencias.tema=dados.tema;
+if(dados.densidade==='compacta'||dados.densidade==='padrao')preferencias.densidade=dados.densidade;
+}catch(erro){}
+}
+function salvarPreferencias(){
+try{localStorage.setItem(CHAVE_PREFERENCIAS,JSON.stringify(preferencias));}catch(erro){}
+}
+function aplicarPreferencias(){
+document.documentElement.dataset.tema=preferencias.tema;
+document.documentElement.dataset.densidade=preferencias.densidade;
+document.getElementById('seletorDensidade').value=preferencias.densidade;
+document.getElementById('alternarTema').textContent=preferencias.tema==='escuro'?'Tema claro':'Tema escuro';
+}
+function notificar(mensagem){
+const el=document.getElementById('notificacao');
+el.textContent=mensagem;
+el.classList.add('visivel');
+clearTimeout(temporizadorNotificacao);
+temporizadorNotificacao=setTimeout(()=>el.classList.remove('visivel'),3800);
+}
+function moverItem(lista,indice,direcao){
+const destino=indice+direcao;
+if(destino<0||destino>=lista.length)return;
+[lista[indice],lista[destino]]=[lista[destino],lista[indice]];
+}
+function reduzirImagem(arquivo){
+return new Promise((resolver,rejeitar)=>{
+const leitor=new FileReader();
+leitor.onerror=()=>rejeitar(leitor.error);
+leitor.onload=()=>{
+const imagem=new Image();
+imagem.onerror=()=>rejeitar(new Error('imagem inválida'));
+imagem.onload=()=>{
+const escala=Math.min(1,LIMITE_LADO_IMAGEM/Math.max(imagem.width,imagem.height));
+const tela=document.createElement('canvas');
+tela.width=Math.max(1,Math.round(imagem.width*escala));
+tela.height=Math.max(1,Math.round(imagem.height*escala));
+const contexto=tela.getContext('2d');
+contexto.fillStyle='#FFFFFF';
+contexto.fillRect(0,0,tela.width,tela.height);
+contexto.drawImage(imagem,0,0,tela.width,tela.height);
+resolver(tela.toDataURL('image/jpeg',QUALIDADE_IMAGEM));
+};
+imagem.src=leitor.result;
+};
+leitor.readAsDataURL(arquivo);
+});
+}
+function renderizarEditor(){
+const blocosHtml=estado.blocos.map((bloco,indice)=>{
+const meta=BLOCOS_TEXTO.find(x=>x.id===bloco.id);
+return `
+<div class="bloco-texto">
+<div class="bloco-texto-cabecalho">
+<span class="bloco-texto-rotulo">${escapar(meta.rotulo)}</span>
+<div class="acoes-ordem">
+${botaoIcone('subirBloco',indice,'subir','Subir bloco',indice===0)}
+${botaoIcone('descerBloco',indice,'descer','Descer bloco',indice===estado.blocos.length-1)}
+</div>
+</div>
+<textarea class="entrada" data-bloco="${bloco.id}" rows="4" aria-label="${escapar(meta.rotulo)}" placeholder="${escapar(meta.dica)}">${escapar(bloco.conteudo)}</textarea>
+</div>`;
+}).join('');
+const anexosHtml=estado.imagens.map((imagem,indice)=>`
+<article class="cartao-anexo">
+<img src="${escapar(imagem.src)}" alt="Miniatura da evidência ${indice+1}">
+<div class="cartao-anexo-corpo">
+<div class="cartao-anexo-topo">
+<span class="posicao">Ordem ${String(indice+1).padStart(2,'0')}</span>
+<div class="acoes-ordem">
+${botaoIcone('subirImagem',indice,'subir','Subir imagem',indice===0)}
+${botaoIcone('descerImagem',indice,'descer','Descer imagem',indice===estado.imagens.length-1)}
+${botaoIcone('removerImagem',indice,'remover','Remover imagem',false)}
+</div>
+</div>
+<div class="campo">
+<label for="legenda-${imagem.id}">Legenda <span class="marcador">obrigatória</span></label>
+<input id="legenda-${imagem.id}" class="entrada" data-imagem="${imagem.id}" value="${escapar(imagem.legenda)}" placeholder="O que esta imagem comprova?">
+</div>
+</div>
+</article>`).join('');
+const pendentes=estado.imagens.filter(i=>!i.legenda.trim()).length;
+document.getElementById('painelEditor').innerHTML=`
+<div class="barra-arquivo">
+<span class="indicador-salvo" id="indicadorSalvo">${escapar(textoIndicador)}</span>
+<div class="acoes">
+<button type="button" class="botao" data-acao="exportarJson">${iconeSvg('exportar')}Exportar JSON</button>
+<button type="button" class="botao" data-acao="importarJson">${iconeSvg('importar')}Importar JSON</button>
+</div>
+</div>
+<div class="bloco">
+<div class="bloco-cabecalho"><h2 class="bloco-titulo">1. Metadados do documento</h2></div>
+<div class="grade">
+<div class="campo campo-largo">
+<label for="campoTipo">Tipo de documento</label>
+<select id="campoTipo" class="entrada" data-campo="tipo">${opcoes(Object.keys(TIPOS_DOCUMENTO),estado.tipo)}</select>
+</div>
+<div class="campo campo-largo">
+<label for="campoCodigo">Código / Protocolo</label>
+<div class="codigo-linha">
+<input id="campoCodigo" class="entrada entrada-mono" data-campo="codigo" value="${escapar(estado.codigo)}" spellcheck="false">
+<button type="button" class="botao" data-acao="gerarCodigo">${iconeSvg('gerar')}Gerar</button>
+</div>
+</div>
+<div class="campo">
+<label for="campoData">Data</label>
+<input id="campoData" type="date" class="entrada" data-campo="data" value="${escapar(estado.data)}">
+</div>
+<div class="campo">
+<label for="campoStatus">Status</label>
+<select id="campoStatus" class="entrada" data-campo="status">${opcoes(STATUS_DOCUMENTO,estado.status)}</select>
+</div>
+<div class="campo">
+<label for="campoResponsavel">Responsável</label>
+<input id="campoResponsavel" class="entrada" data-campo="responsavel" value="${escapar(estado.responsavel)}">
+</div>
+<div class="campo">
+<label for="campoSetor">Setor / Cliente</label>
+<input id="campoSetor" class="entrada" data-campo="setor" value="${escapar(estado.setor)}">
+</div>
+</div>
+</div>
+<div class="bloco">
+<div class="bloco-cabecalho"><h2 class="bloco-titulo">2. Conteúdo estruturado</h2></div>
+<div class="campo">
+<label for="campoTitulo">Título da atividade</label>
+<input id="campoTitulo" class="entrada" data-campo="titulo" value="${escapar(estado.titulo)}">
+</div>
+${blocosHtml}
+</div>
+<div class="bloco">
+<div class="bloco-cabecalho">
+<h2 class="bloco-titulo">3. Anexos e evidências visuais</h2>
+<span class="badge">${estado.imagens.length} ${estado.imagens.length===1?'imagem':'imagens'}</span>
+</div>
+<label id="zonaSoltar" class="zona-soltar">
+<input type="file" id="entradaImagens" accept="image/*" multiple>
+${iconeSvg('imagem')}
+<strong>Arraste imagens para cá ou clique para selecionar</strong>
+<span class="ajuda">Formatos PNG, JPG ou WEBP. Cada imagem exige uma legenda.</span>
+</label>
+<p class="aviso" id="avisoLegendas" ${pendentes?'':'hidden'}>${textoPendencias(pendentes)}</p>
+<div class="lista-anexos">${anexosHtml}</div>
+</div>`;
+}
+function renderizarFolha(){
+const agora=new Date().toLocaleString('pt-BR');
+const secoes=estado.blocos.map(bloco=>{
+const meta=BLOCOS_TEXTO.find(x=>x.id===bloco.id);
+const corpo=bloco.conteudo.trim()?`<p>${escapar(bloco.conteudo)}</p>`:'<p class="vazio">Não informado.</p>';
+return `<section class="folha-secao"><h2>${escapar(meta.rotulo)}</h2>${corpo}</section>`;
+}).join('');
+const figuras=estado.imagens.map((imagem,indice)=>`
+<figure class="figura">
+<div class="figura-quadro"><img src="${escapar(imagem.src)}" alt=""></div>
+<figcaption><span class="numero">Figura ${String(indice+1).padStart(2,'0')}</span> — ${imagem.legenda.trim()?escapar(imagem.legenda):'<span class="pendente">Legenda pendente</span>'}</figcaption>
+</figure>`).join('');
+const evidencias=estado.imagens.length
+?`<section class="folha-secao"><h2>Evidências visuais</h2><div class="folha-evidencias">${figuras}</div></section>`
+:'';
+document.getElementById('folha').innerHTML=`
+<header class="folha-topo">
+<span>${escapar(estado.tipo)}</span>
+<span class="folha-status">${escapar(estado.status)}</span>
+</header>
+<div class="folha-meta">
+<div><span>Protocolo</span><strong class="mono">${escapar(estado.codigo||'Não gerado')}</strong></div>
+<div><span>Data</span><strong class="mono">${formatarData(estado.data)}</strong></div>
+<div><span>Responsável</span><strong>${escapar(estado.responsavel||'Não informado')}</strong></div>
+<div><span>Setor / Cliente</span><strong>${escapar(estado.setor||'Não informado')}</strong></div>
+<div><span>Status</span><strong>${escapar(estado.status)}</strong></div>
+<div><span>Evidências</span><strong>${estado.imagens.length}</strong></div>
+</div>
+<h1 class="folha-titulo">${escapar(estado.titulo||'Título da atividade não informado')}</h1>
+${secoes}
+${evidencias}
+<footer class="folha-rodape">
+<p class="folha-carimbo">Gerado em ${escapar(agora)} · Protocolo ${escapar(estado.codigo)}</p>
+<div class="folha-assinaturas">
+<div>Assinatura do responsável</div>
+<div>Validação (nome, cargo e data)</div>
+</div>
+</footer>`;
+}
+function atualizarAvisoLegendas(){
+const el=document.getElementById('avisoLegendas');
+if(!el)return;
+const pendentes=estado.imagens.filter(i=>!i.legenda.trim()).length;
+el.hidden=pendentes===0;
+el.textContent=textoPendencias(pendentes);
+}
+async function processarArquivos(lista){
+const arquivos=[...lista].filter(arquivo=>arquivo.type.startsWith('image/'));
+if(!arquivos.length){
+notificar('Selecione apenas arquivos de imagem.');
+return;
+}
+for(const arquivo of arquivos){
+try{
+const src=await reduzirImagem(arquivo);
+estado.imagens.push({id:novoId(),src,legenda:''});
+}catch(erro){
+notificar(`Não foi possível carregar ${arquivo.name}.`);
+}
+}
+atualizarTudo();
+}
+function atualizarTudo(){
+renderizarEditor();
+renderizarFolha();
+agendarSalvamento();
+}
+function exportarJson(){
+const blob=new Blob([JSON.stringify(estado,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const link=document.createElement('a');
+link.href=url;
+link.download=`${nomeDoArquivo()}.json`;
+document.body.appendChild(link);
+link.click();
+link.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function importarArquivoJson(arquivo){
+try{
+const dados=JSON.parse(await arquivo.text());
+estado=normalizarEstado(dados);
+renderizarEditor();
+renderizarFolha();
+if(salvarRascunho(true))notificar('Documento importado com sucesso.');
+}catch(erro){
+notificar('Arquivo JSON inválido ou incompatível.');
+}
+}
+function executarAcao(acao,dados){
+switch(acao){
+case 'gerarCodigo':
+estado.codigo=gerarCodigo(estado.tipo);
+break;
+case 'subirBloco':
+moverItem(estado.blocos,Number(dados.indice),-1);
+break;
+case 'descerBloco':
+moverItem(estado.blocos,Number(dados.indice),1);
+break;
+case 'subirImagem':
+moverItem(estado.imagens,Number(dados.indice),-1);
+break;
+case 'descerImagem':
+moverItem(estado.imagens,Number(dados.indice),1);
+break;
+case 'removerImagem':
+if(!confirm('Remover esta imagem do documento?'))return;
+estado.imagens.splice(Number(dados.indice),1);
+break;
+case 'exportarJson':
+exportarJson();
+return;
+case 'importarJson':
+document.getElementById('importarJson').click();
+return;
+default:
+return;
+}
+atualizarTudo();
+}
+function aoEditarCampo(evento){
+const alvo=evento.target;
+if(alvo.dataset.campo){
+estado[alvo.dataset.campo]=alvo.value;
+}else if(alvo.dataset.bloco){
+const bloco=estado.blocos.find(b=>b.id===alvo.dataset.bloco);
+if(bloco)bloco.conteudo=alvo.value;
+}else if(alvo.dataset.imagem){
+const imagem=estado.imagens.find(i=>i.id===alvo.dataset.imagem);
+if(imagem)imagem.legenda=alvo.value;
+atualizarAvisoLegendas();
+}else{
+return;
+}
+renderizarFolha();
+agendarSalvamento();
+}
+function vincularEventos(){
+const painel=document.getElementById('painelEditor');
+painel.addEventListener('input',aoEditarCampo);
+painel.addEventListener('click',evento=>{
+const botao=evento.target.closest('[data-acao]');
+if(botao&&!botao.disabled)executarAcao(botao.dataset.acao,botao.dataset);
+});
+painel.addEventListener('change',evento=>{
+if(evento.target.id==='entradaImagens'){
+const arquivos=[...evento.target.files];
+evento.target.value='';
+processarArquivos(arquivos);
+}
+});
+painel.addEventListener('dragover',evento=>{
+const zona=evento.target.closest('#zonaSoltar');
+if(zona){
+evento.preventDefault();
+zona.classList.add('ativa');
+}
+});
+painel.addEventListener('dragleave',evento=>{
+const zona=evento.target.closest('#zonaSoltar');
+if(zona&&!zona.contains(evento.relatedTarget))zona.classList.remove('ativa');
+});
+painel.addEventListener('drop',evento=>{
+const zona=evento.target.closest('#zonaSoltar');
+if(zona){
+evento.preventDefault();
+zona.classList.remove('ativa');
+processarArquivos([...evento.dataTransfer.files]);
+}
+});
+window.addEventListener('dragover',evento=>evento.preventDefault());
+window.addEventListener('drop',evento=>evento.preventDefault());
+document.getElementById('importarJson').addEventListener('change',evento=>{
+const arquivo=evento.target.files[0];
+evento.target.value='';
+if(arquivo)importarArquivoJson(arquivo);
+});
+document.getElementById('seletorDensidade').addEventListener('change',evento=>{
+preferencias.densidade=evento.target.value;
+salvarPreferencias();
+aplicarPreferencias();
+});
+document.getElementById('alternarTema').addEventListener('click',()=>{
+preferencias.tema=preferencias.tema==='escuro'?'claro':'escuro';
+salvarPreferencias();
+aplicarPreferencias();
+});
+document.getElementById('salvarRascunho').addEventListener('click',()=>{
+if(salvarRascunho(true))notificar('Rascunho salvo neste navegador.');
+});
+document.getElementById('limparCampos').addEventListener('click',()=>{
+if(!confirm('Limpar todos os campos, blocos e anexos deste documento?'))return;
+estado=criarEstadoPadrao();
+renderizarEditor();
+renderizarFolha();
+salvarRascunho(false);
+notificar('Campos limpos.');
+});
+document.getElementById('imprimir').addEventListener('click',()=>{
+const tituloAnterior=document.title;
+document.title=nomeDoArquivo();
+window.print();
+document.title=tituloAnterior;
+});
+}
+function iniciar(){
+carregarPreferencias();
+aplicarPreferencias();
+const restaurado=carregarRascunho();
+if(!restaurado)estado=criarEstadoPadrao();
+renderizarEditor();
+renderizarFolha();
+vincularEventos();
+if(restaurado){
+definirIndicador('Rascunho restaurado do navegador');
+}else{
+salvarRascunho(false);
+}
+}
+iniciar();
+</script>
+</body>
+</html>
