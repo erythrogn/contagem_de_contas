@@ -35,15 +35,20 @@ function faturaDoMes(conta, mes) {
   };
 }
 
+function ehRecorrente(l) {
+  return Boolean(l.recorrenciaId && !l.parcela);
+}
+
 function composicaoCartao(conta) {
   const inicio = `${mesReferencia}-01`;
   const fim = fimDoMes(mesReferencia);
   const abertas = despesasDoCartao(conta).filter((l) => !l.pago);
-  const anteriores = somaValores(abertas.filter((l) => l.data < inicio));
+  const noLimite = abertas.filter((l) => !ehRecorrente(l) || l.data <= fim);
+  const anteriores = somaValores(noLimite.filter((l) => l.data < inicio));
   const doMes = somaValores(
-    abertas.filter((l) => l.data >= inicio && l.data <= fim),
+    noLimite.filter((l) => l.data >= inicio && l.data <= fim),
   );
-  const futuras = somaValores(abertas.filter((l) => l.data > fim));
+  const futuras = somaValores(noLimite.filter((l) => l.data > fim));
   const pagamentos = estado.lancamentos.reduce((total, l) => {
     if (!l.pago || l.pagamentoFatura) return total;
     if (l.tipo === 'transferencia' && l.contaDestinoId === conta.id)
