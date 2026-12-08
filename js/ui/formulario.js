@@ -5,11 +5,44 @@ function tipoSelecionado() {
 
 function atualizarCampoQuantidade() {
   const modo = document.getElementById('campoRepeticao').value;
+  const parcelado = modo === 'parcelado';
   document.getElementById('campoQuantidadeWrap').hidden = modo === 'nenhuma';
-  document.getElementById('rotuloQuantidade').textContent =
-    modo === 'parcelado'
-      ? 'Número de parcelas'
-      : 'Número de meses (vazio = sem fim)';
+  document.getElementById('rotuloQuantidade').textContent = parcelado
+    ? 'Número de parcelas'
+    : 'Número de meses (vazio = sem fim)';
+  document.getElementById('rotuloValor').textContent = parcelado
+    ? 'Valor total (R$)'
+    : 'Valor (R$)';
+  atualizarDicaParcelas();
+}
+
+function atualizarDicaParcelas() {
+  const dica = document.getElementById('dicaParcelas');
+  const modo = document.getElementById('campoRepeticao').value;
+  const parcelas = Number(document.getElementById('campoQuantidade').value);
+  const valor = lerValor(document.getElementById('campoValor').value);
+  const valido =
+    modo === 'parcelado' &&
+    Number.isInteger(parcelas) &&
+    parcelas >= 2 &&
+    parcelas <= 120 &&
+    Number.isFinite(valor) &&
+    valor >= parcelas;
+  dica.hidden = !valido;
+  if (!valido) return;
+  const { base, ultima } = dividirParcelas(valor, parcelas);
+  dica.textContent =
+    base === ultima
+      ? `${parcelas}x de ${moeda(base)}`
+      : `${parcelas - 1}x de ${moeda(base)} e 1x de ${moeda(ultima)}`;
+}
+
+function aoMudarConta() {
+  if (edicaoId) return;
+  const conta = estado.contas.find(
+    (c) => c.id === document.getElementById('campoConta').value,
+  );
+  document.getElementById('campoPago').checked = !(conta && ehCartao(conta));
 }
 
 function atualizarFormularioTipo() {

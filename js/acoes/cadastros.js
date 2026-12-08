@@ -8,14 +8,19 @@ function nomeJaExiste(lista, nome) {
 function adicionarConta(evento) {
   evento.preventDefault();
   const nome = document.getElementById('campoNomeConta').value.trim();
+  const cartao = document.getElementById('campoTipoConta').value === 'cartao';
   const bruto = document.getElementById('campoSaldoInicial').value;
-  const saldo = bruto.trim() ? lerValor(bruto) : 0;
+  const valor = bruto.trim() ? lerValor(bruto) : 0;
   if (!nome) {
     notificar('Informe o nome da conta.');
     return;
   }
-  if (Number.isNaN(saldo)) {
-    notificar('Saldo inicial inválido.');
+  if (Number.isNaN(valor)) {
+    notificar(cartao ? 'Limite inválido.' : 'Saldo inicial inválido.');
+    return;
+  }
+  if (cartao && valor <= 0) {
+    notificar('Informe o limite do cartão.');
     return;
   }
   if (nomeJaExiste(estado.contas, nome)) {
@@ -25,10 +30,31 @@ function adicionarConta(evento) {
   estado.contas.push({
     id: novoId(),
     nome: nome.slice(0, 60),
-    saldoInicial: saldo,
+    saldoInicial: cartao ? 0 : valor,
+    tipo: cartao ? 'cartao' : 'conta',
+    limite: cartao ? valor : null,
   });
   document.getElementById('formConta').reset();
+  atualizarFormularioConta();
   atualizarTudo();
+}
+
+function editarLimiteCartao(id) {
+  const conta = estado.contas.find((c) => c.id === id);
+  if (!conta || !ehCartao(conta)) return;
+  const bruto = prompt(
+    `Novo limite de ${conta.nome} (R$)`,
+    (conta.limite / 100).toFixed(2).replace('.', ','),
+  );
+  if (bruto === null) return;
+  const limite = lerValor(bruto);
+  if (!Number.isFinite(limite) || limite <= 0) {
+    notificar('Informe um limite maior que zero.');
+    return;
+  }
+  conta.limite = limite;
+  atualizarTudo();
+  notificar('Limite atualizado.');
 }
 
 function adicionarCategoria(evento) {

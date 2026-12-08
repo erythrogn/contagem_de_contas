@@ -3,6 +3,7 @@ const BLOCOS_PAINEL = [
   { id: 'lancamentos', nome: 'Lançamentos do mês' },
   { id: 'categorias-despesa', nome: 'Despesas por categoria' },
   { id: 'saldos', nome: 'Saldos por conta' },
+  { id: 'cartoes', nome: 'Cartões de crédito' },
   { id: 'evolucao', nome: 'Evolução do saldo' },
   { id: 'receitas-despesas', nome: 'Receitas x despesas' },
   { id: 'orcamento', nome: 'Orçamento mensal' },

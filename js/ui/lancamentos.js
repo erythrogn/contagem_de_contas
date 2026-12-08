@@ -21,10 +21,18 @@ function lancamentosFiltrados() {
     );
 }
 
+function rotuloForma(l) {
+  if (l.parcela) return `Parcelado ${l.parcela.numero}/${l.parcela.total}`;
+  return l.recorrenciaId ? 'Recorrente' : 'À vista';
+}
+
 function subtituloLancamento(l) {
   if (l.tipo === 'transferencia')
     return `${nomeConta(l.contaId)} para ${nomeConta(l.contaDestinoId)}`;
-  return `${nomeCategoria(l.categoriaId)} · ${nomeConta(l.contaId)}${l.recorrenciaId ? ' · recorrente' : ''}`;
+  const partes = [nomeCategoria(l.categoriaId), nomeConta(l.contaId)];
+  if (l.tipo === 'despesa') partes.push(rotuloForma(l));
+  else if (l.recorrenciaId) partes.push('Recorrente');
+  return partes.join(' · ');
 }
 
 function renderizarListaLancamentos() {

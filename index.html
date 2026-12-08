@@ -105,7 +105,7 @@
 </div>
 <div class="grade">
 <div class="campo campo-largo"><label for="campoDescricao">Descrição</label><input id="campoDescricao" class="entrada" maxlength="80" placeholder="Ex.: Aluguel de dezembro" autocomplete="off"></div>
-<div class="campo"><label for="campoValor">Valor (R$)</label><input id="campoValor" class="entrada entrada-mono" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+<div class="campo"><label id="rotuloValor" for="campoValor">Valor (R$)</label><input id="campoValor" class="entrada entrada-mono" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
 <div class="campo"><label for="campoData">Data</label><input id="campoData" type="date" class="entrada"></div>
 <div class="campo" id="campoContaWrap"><label id="rotuloConta" for="campoConta">Conta</label><select id="campoConta" class="entrada"></select></div>
 <div class="campo" id="campoCategoriaWrap"><label for="campoCategoria">Categoria</label><select id="campoCategoria" class="entrada"></select></div>
@@ -113,9 +113,10 @@
 </div>
 <label class="check"><input type="checkbox" id="campoPago" checked><span>Pago ou recebido</span></label>
 <div class="bloco-interno" id="blocoRepeticao">
-<div class="campo"><label for="campoRepeticao">Repetição</label><select id="campoRepeticao" class="entrada"><option value="nenhuma">Não repetir</option><option value="recorrente">Mensal (recorrente)</option><option value="parcelado">Parcelado</option></select></div>
+<div class="campo"><label for="campoRepeticao">Repetição</label><select id="campoRepeticao" class="entrada"><option value="nenhuma">À vista</option><option value="parcelado">Parcelado</option><option value="recorrente">Mensal (recorrente)</option></select></div>
 <div class="campo" id="campoQuantidadeWrap" hidden><label id="rotuloQuantidade" for="campoQuantidade">Número de meses</label><input id="campoQuantidade" class="entrada entrada-mono" inputmode="numeric" placeholder="Vazio = sem fim" autocomplete="off"></div>
 </div>
+<p class="ajuda" id="dicaParcelas" hidden></p>
 <p class="erro-formulario" id="erroFormulario" hidden></p>
 <div class="acoes-formulario">
 <button type="submit" class="botao botao-primario" id="botaoFormulario">Adicionar lançamento</button>
@@ -135,6 +136,7 @@
 </div>
 <div class="bloco bloco-painel" data-bloco="categorias-despesa"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="chart-column" aria-hidden="true"></i></span><h2 class="bloco-titulo">Despesas por categoria</h2></div></div><div id="graficoCategorias"></div></div>
 <div class="bloco bloco-painel" data-bloco="saldos"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="landmark" aria-hidden="true"></i></span><h2 class="bloco-titulo" id="tituloSaldos">Saldos por conta</h2></div></div><div class="lista-simples" id="listaSaldos"></div></div>
+<div class="bloco bloco-painel" data-bloco="cartoes"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="credit-card" aria-hidden="true"></i></span><h2 class="bloco-titulo">Cartões de crédito</h2></div></div><div class="lista-simples" id="listaCartoes"></div></div>
 <div class="bloco bloco-painel" data-bloco="evolucao"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="trending-up" aria-hidden="true"></i></span><h2 class="bloco-titulo">Evolução do saldo (12 meses)</h2></div></div><div class="area-grafico"><canvas id="graficoSaldo" aria-label="Evolução do saldo"></canvas></div></div>
 <div class="bloco bloco-painel" data-bloco="receitas-despesas"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-menta"><i data-lucide="scale" aria-hidden="true"></i></span><h2 class="bloco-titulo">Receitas x despesas (6 meses)</h2></div></div><div class="area-grafico"><canvas id="graficoFluxo" aria-label="Receitas e despesas por mês"></canvas></div><p class="ajuda" id="avisoGraficos" hidden>Gráficos indisponíveis: não foi possível carregar a biblioteca.</p></div>
 <div class="bloco bloco-painel" data-bloco="orcamento"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span><h2 class="bloco-titulo">Orçamento mensal</h2></div></div><p class="ajuda" style="margin:-8px 0 12px">Defina um limite por categoria de despesa. Deixe vazio para não limitar.</p><div id="listaOrcamentos"></div></div>
@@ -148,8 +150,9 @@
 </div>
 <div class="bloco bloco-painel" data-bloco="contas">
 <div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="landmark" aria-hidden="true"></i></span><h2 class="bloco-titulo">Contas</h2></div></div>
-<form id="formConta" class="formulario-linha" novalidate>
-<input id="campoNomeConta" class="entrada" maxlength="60" placeholder="Nome da conta" autocomplete="off" aria-label="Nome da conta">
+<form id="formConta" class="formulario-conta" novalidate>
+<input id="campoNomeConta" class="entrada" maxlength="60" placeholder="Nome da conta ou cartão" autocomplete="off" aria-label="Nome da conta">
+<select id="campoTipoConta" class="entrada" aria-label="Tipo"><option value="conta">Conta bancária</option><option value="cartao">Cartão de crédito</option></select>
 <input id="campoSaldoInicial" class="entrada entrada-mono" inputmode="decimal" placeholder="Saldo inicial (R$)" autocomplete="off" aria-label="Saldo inicial">
 <button type="submit" class="botao">Adicionar</button>
 </form>
@@ -187,6 +190,7 @@
 <script src="js/dominio/painel.js"></script>
 <script src="js/dominio/lancamentos.js"></script>
 <script src="js/dominio/recorrencias.js"></script>
+<script src="js/dominio/cartoes.js"></script>
 <script src="js/servicos/cache.js"></script>
 <script src="js/servicos/preferencias.js"></script>
 <script src="js/servicos/exportacao.js"></script>
@@ -201,6 +205,7 @@
 <script src="js/ui/lancamentos.js"></script>
 <script src="js/ui/graficos.js"></script>
 <script src="js/ui/saldos.js"></script>
+<script src="js/ui/cartoes.js"></script>
 <script src="js/ui/orcamentos.js"></script>
 <script src="js/ui/metas.js"></script>
 <script src="js/ui/recorrencias.js"></script>

@@ -65,6 +65,7 @@
 
   .formulario-linha,
   .formulario-meta,
+  .formulario-conta,
   .bloco-interno {
     grid-template-columns: 1fr;
   }

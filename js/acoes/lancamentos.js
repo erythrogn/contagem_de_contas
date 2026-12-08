@@ -1,8 +1,13 @@
 function criarRecorrencia(lancamento, repeticao) {
+  const divisao =
+    repeticao.modo === 'parcelado'
+      ? dividirParcelas(lancamento.valor, repeticao.total)
+      : null;
   const rec = {
     id: novoId(),
     descricao: lancamento.descricao,
-    valor: lancamento.valor,
+    valor: divisao ? divisao.base : lancamento.valor,
+    valorUltimaParcela: divisao ? divisao.ultima : null,
     tipo: lancamento.tipo,
     contaId: lancamento.contaId,
     categoriaId: lancamento.categoriaId,
@@ -20,7 +25,7 @@ function criarRecorrencia(lancamento, repeticao) {
   if (primeira) primeira.pago = lancamento.pago;
   notificar(
     rec.modo === 'parcelado'
-      ? `Parcelado criado com ${rec.total} parcelas.`
+      ? `Parcelado criado em ${rec.total} parcelas.`
       : 'Recorrência criada.',
   );
 }
@@ -94,6 +99,20 @@ function enviarFormulario(evento) {
     if (repeticao.erro) {
       mostrarErro(repeticao.erro);
       return;
+    }
+    const cartao = estado.contas.find(
+      (c) => c.id === resultado.lancamento.contaId,
+    );
+    if (cartao && ehCartao(cartao)) {
+      const pendente = valorPendenteDaCompra(resultado.lancamento, repeticao);
+      const disponivel = cartao.limite - usadoNoCartao(cartao.id);
+      if (
+        pendente > disponivel &&
+        !confirm(
+          `Esta compra ultrapassa o limite disponível de ${moeda(Math.max(disponivel, 0))} em ${cartao.nome}. Lançar mesmo assim?`,
+        )
+      )
+        return;
     }
     if (repeticao.modo) {
       criarRecorrencia(resultado.lancamento, repeticao);

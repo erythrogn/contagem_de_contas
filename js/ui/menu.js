@@ -14,20 +14,33 @@ function definirMenu(aberto) {
 }
 
 function alternarMenu() {
-  definirMenu(!document.getElementById('cabecalhoAcoes').classList.contains('aberto'));
+  definirMenu(
+    !document.getElementById('cabecalhoAcoes').classList.contains('aberto'),
+  );
 }
 
 function vincularMenu() {
-  document.getElementById('alternarMenu').addEventListener('click', alternarMenu);
-  document.getElementById('fundoMenu').addEventListener('click', () => definirMenu(false));
-  document.getElementById('cabecalhoAcoes').addEventListener('click', (evento) => {
-    if (evento.target.closest('button') && menuMobileAtivo()) definirMenu(false);
-  });
+  document
+    .getElementById('alternarMenu')
+    .addEventListener('click', alternarMenu);
+  document
+    .getElementById('fundoMenu')
+    .addEventListener('click', () => definirMenu(false));
+  document
+    .getElementById('cabecalhoAcoes')
+    .addEventListener('click', (evento) => {
+      if (evento.target.closest('button') && menuMobileAtivo())
+        definirMenu(false);
+    });
   document.addEventListener('keydown', (evento) => {
-    const aberto = document.getElementById('cabecalhoAcoes').classList.contains('aberto');
+    const aberto = document
+      .getElementById('cabecalhoAcoes')
+      .classList.contains('aberto');
     if (evento.key === 'Escape' && aberto) definirMenu(false);
   });
-  window.matchMedia('(min-width: 561px)').addEventListener('change', (evento) => {
-    if (evento.matches) definirMenu(false);
-  });
+  window
+    .matchMedia('(min-width: 561px)')
+    .addEventListener('change', (evento) => {
+      if (evento.matches) definirMenu(false);
+    });
 }

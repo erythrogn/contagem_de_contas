@@ -5,6 +5,7 @@ function renderizarTudo() {
   renderizarListaLancamentos();
   renderizarGraficoCategorias();
   renderizarSaldos();
+  renderizarCartoes();
   renderizarOrcamentos();
   renderizarMetas();
   renderizarRecorrencias();

@@ -157,3 +157,15 @@ select.entrada {
   gap: 10px;
   margin-bottom: 16px;
 }
+
+.formulario-conta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.formulario-conta #campoNomeConta,
+.formulario-conta .botao {
+  grid-column: 1 / -1;
+}

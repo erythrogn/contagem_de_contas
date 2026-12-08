@@ -4,6 +4,21 @@ function diasDaRecorrencia(rec) {
   return { fim, limite };
 }
 
+function dividirParcelas(total, quantidade) {
+  const base = Math.floor(total / quantidade);
+  return { base, ultima: total - base * (quantidade - 1) };
+}
+
+function valorDaParcela(rec, numero) {
+  if (
+    rec.modo === 'parcelado' &&
+    numero === rec.total &&
+    rec.valorUltimaParcela
+  )
+    return rec.valorUltimaParcela;
+  return rec.valor;
+}
+
 function garantirRecorrencias() {
   let criados = 0;
   estado.recorrencias.forEach((rec) => {
@@ -22,7 +37,7 @@ function garantirRecorrencias() {
           descricao: parcelado
             ? `${rec.descricao} (${numero}/${rec.total})`
             : rec.descricao,
-          valor: rec.valor,
+          valor: valorDaParcela(rec, numero),
           tipo: rec.tipo,
           contaId: rec.contaId,
           contaDestinoId: null,

@@ -130,6 +130,22 @@ function vincularEventos() {
   document
     .getElementById('restaurarPainel')
     .addEventListener('click', restaurarPainel);
+  document
+    .getElementById('campoTipoConta')
+    .addEventListener('change', atualizarFormularioConta);
+  document
+    .getElementById('campoConta')
+    .addEventListener('change', aoMudarConta);
+  document
+    .getElementById('campoValor')
+    .addEventListener('input', atualizarDicaParcelas);
+  document
+    .getElementById('campoQuantidade')
+    .addEventListener('input', atualizarDicaParcelas);
+  document.getElementById('listaContas').addEventListener('click', (evento) => {
+    const botao = evento.target.closest('[data-editar-limite]');
+    if (botao) editarLimiteCartao(botao.dataset.editarLimite);
+  });
   window.addEventListener('pagehide', () => {
     clearTimeout(temporizadorLocal);
     salvarCache();

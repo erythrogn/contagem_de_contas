@@ -1,7 +1,15 @@
 function criarEstadoPadrao() {
   return {
     versao: 2,
-    contas: [{ id: novoId(), nome: 'Conta corrente', saldoInicial: 0 }],
+    contas: [
+      {
+        id: novoId(),
+        nome: 'Conta corrente',
+        saldoInicial: 0,
+        tipo: 'conta',
+        limite: null,
+      },
+    ],
     categorias: CATEGORIAS_PADRAO.map((c) => ({
       id: novoId(),
       nome: c.nome,
@@ -26,11 +34,17 @@ function normalizarEstado(dados) {
     return null;
   const contas = dados.contas
     .filter((c) => c && typeof c.nome === 'string' && c.nome.trim())
-    .map((c) => ({
-      id: String(c.id || novoId()),
-      nome: c.nome.trim().slice(0, 60),
-      saldoInicial: inteiroSeguro(c.saldoInicial),
-    }));
+    .map((c) => {
+      const cartao = c.tipo === 'cartao';
+      const limite = inteiroSeguro(c.limite);
+      return {
+        id: String(c.id || novoId()),
+        nome: c.nome.trim().slice(0, 60),
+        saldoInicial: inteiroSeguro(c.saldoInicial),
+        tipo: cartao ? 'cartao' : 'conta',
+        limite: cartao && limite > 0 ? limite : null,
+      };
+    });
   if (!contas.length) return null;
   const categorias = dados.categorias
     .filter(
@@ -100,6 +114,10 @@ function normalizarEstado(dados) {
       id: String(r.id || novoId()),
       descricao: r.descricao.trim().slice(0, 80),
       valor: r.valor,
+      valorUltimaParcela:
+        Number.isInteger(r.valorUltimaParcela) && r.valorUltimaParcela > 0
+          ? r.valorUltimaParcela
+          : null,
       tipo: r.tipo,
       contaId: String(r.contaId),
       categoriaId: String(r.categoriaId),
