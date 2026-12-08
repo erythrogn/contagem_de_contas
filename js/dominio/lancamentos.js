@@ -18,7 +18,9 @@ function saldosPorConta(ate) {
       ajustar(l.contaDestinoId, l.valor);
     }
   });
-  return estado.contas.map((conta) => ({ conta, saldo: mapa.get(conta.id) }));
+  return estado.contas
+    .filter((conta) => !ehCartao(conta))
+    .map((conta) => ({ conta, saldo: mapa.get(conta.id) }));
 }
 
 function lancamentosDoMes(mes) {
@@ -39,7 +41,8 @@ function totalDe(lista) {
 function pendentesDoMes(mes) {
   return lancamentosDoMes(mes).reduce(
     (total, l) => {
-      if (l.pago || l.tipo === 'transferencia') return total;
+      if (l.pago || l.tipo === 'transferencia' || lancamentoNoCartao(l))
+        return total;
       if (l.tipo === 'receita') total.receber += l.valor;
       else total.pagar += l.valor;
       return total;
@@ -50,10 +53,12 @@ function pendentesDoMes(mes) {
 
 function statusLancamento(lancamento) {
   if (lancamento.pago) return 'pago';
+  if (lancamentoNoCartao(lancamento)) return 'credito';
   return lancamento.data < hojeIso() ? 'atrasado' : 'pendente';
 }
 
 function rotuloStatus(status) {
+  if (status === 'credito') return 'No crédito';
   if (status === 'pago') return 'Pago';
   if (status === 'atrasado') return 'Atrasado';
   return 'Pendente';

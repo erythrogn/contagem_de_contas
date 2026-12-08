@@ -42,7 +42,7 @@ function garantirRecorrencias() {
           contaId: rec.contaId,
           contaDestinoId: null,
           categoriaId: rec.categoriaId,
-          pago: mes < mesAtualIso(),
+          pago: mes < mesAtualIso() && !contaEhCartao(rec.contaId),
           recorrenciaId: rec.id,
           parcela: parcelado ? { numero, total: rec.total } : null,
         });

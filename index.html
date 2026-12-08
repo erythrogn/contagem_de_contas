@@ -82,7 +82,7 @@
 </article>
 <article class="cartao-resumo">
 <div class="cartao-resumo-topo"><span class="rotulo">Despesas do mês</span><span class="chip chip-pessego"><i data-lucide="trending-down" aria-hidden="true"></i></span></div>
-<strong class="valor" id="resumoDespesas"></strong>
+<strong class="valor" id="resumoDespesas"></strong><span class="ajuda" id="resumoDespesasAjuda"></span>
 </article>
 <article class="cartao-resumo destaque">
 <div class="cartao-resumo-topo"><span class="rotulo">Resultado do mês</span><span class="chip"><i data-lucide="scale" aria-hidden="true"></i></span></div>
@@ -129,6 +129,7 @@
 <div class="filtros nao-imprimir">
 <input id="filtroTexto" class="entrada" placeholder="Buscar descrição" autocomplete="off" aria-label="Buscar descrição">
 <select id="filtroTipo" class="entrada" aria-label="Tipo"><option value="">Todos os tipos</option><option value="receita">Receitas</option><option value="despesa">Despesas</option><option value="transferencia">Transferências</option></select>
+<select id="filtroForma" class="entrada" aria-label="Forma de pagamento"><option value="">Débito e crédito</option><option value="debito">Débito</option><option value="credito">Crédito</option></select>
 <select id="filtroConta" class="entrada" aria-label="Conta"></select>
 <select id="filtroCategoria" class="entrada" aria-label="Categoria"></select>
 </div>
@@ -220,6 +221,7 @@
 <script src="js/acoes/dados.js"></script>
 <script src="js/acoes/preferencias.js"></script>
 <script src="js/acoes/navegacao.js"></script>
+<script src="js/acoes/cartoes.js"></script>
 <script src="js/acoes/painel.js"></script>
 <script src="js/app/eventos.js"></script>
 <script src="js/app/iniciar.js"></script>

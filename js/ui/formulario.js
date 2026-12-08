@@ -43,6 +43,16 @@ function aoMudarConta() {
     (c) => c.id === document.getElementById('campoConta').value,
   );
   document.getElementById('campoPago').checked = !(conta && ehCartao(conta));
+  atualizarCampoPago();
+}
+
+function atualizarCampoPago() {
+  const conta = estado.contas.find(
+    (c) => c.id === document.getElementById('campoConta').value,
+  );
+  const credito =
+    tipoSelecionado() === 'despesa' && Boolean(conta && ehCartao(conta));
+  document.getElementById('campoPago').closest('label').hidden = credito;
 }
 
 function atualizarFormularioTipo() {
@@ -56,6 +66,7 @@ function atualizarFormularioTipo() {
     transferencia || Boolean(edicaoId);
   renderizarCategoriasFormulario();
   atualizarCampoQuantidade();
+  atualizarCampoPago();
 }
 
 function definirDataPadrao() {

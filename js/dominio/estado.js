@@ -88,6 +88,7 @@ function normalizarEstado(dados) {
       categoriaId: l.tipo === 'transferencia' ? null : String(l.categoriaId),
       pago: l.pago !== false,
       recorrenciaId: l.recorrenciaId ? String(l.recorrenciaId) : null,
+      pagamentoFatura: l.pagamentoFatura === true,
       parcela:
         l.parcela && Number.isInteger(l.parcela.numero)
           ? { numero: l.parcela.numero, total: inteiroSeguro(l.parcela.total) }

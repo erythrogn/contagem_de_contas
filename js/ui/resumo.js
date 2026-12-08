@@ -4,13 +4,17 @@ function renderizarResumo() {
     (soma, item) => soma + item.saldo,
     0,
   );
-  const { receitas, despesas } = totalDe(lancamentosDoMes(mesReferencia));
+  const lancamentos = lancamentosDoMes(mesReferencia);
+  const { receitas, despesas } = totalDe(lancamentos);
+  const divisao = divisaoDespesas(lancamentos);
   const pendentes = pendentesDoMes(mesReferencia);
   document.getElementById('resumoSaldo').textContent = moeda(saldoTotal);
   document.getElementById('resumoSaldoAjuda').textContent =
-    `Posição em ${formatarDataLonga(fim)} (somente pagos)`;
+    `Débito em ${formatarDataLonga(fim)} (somente pagos)`;
   document.getElementById('resumoReceitas').textContent = moeda(receitas);
   document.getElementById('resumoDespesas').textContent = moeda(despesas);
+  document.getElementById('resumoDespesasAjuda').textContent =
+    `Débito ${moeda(divisao.debito)} · Crédito ${moeda(divisao.credito)}`;
   document.getElementById('resumoResultado').textContent = moeda(
     receitas - despesas,
   );

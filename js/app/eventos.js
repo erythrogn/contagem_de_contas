@@ -55,10 +55,11 @@ function vincularEventos() {
   document
     .getElementById('campoRepeticao')
     .addEventListener('change', atualizarCampoQuantidade);
-  ['filtroTipo', 'filtroConta', 'filtroCategoria'].forEach((id) =>
-    document
-      .getElementById(id)
-      .addEventListener('change', renderizarListaLancamentos),
+  ['filtroTipo', 'filtroForma', 'filtroConta', 'filtroCategoria'].forEach(
+    (id) =>
+      document
+        .getElementById(id)
+        .addEventListener('change', renderizarListaLancamentos),
   );
   document
     .getElementById('filtroTexto')
@@ -146,6 +147,12 @@ function vincularEventos() {
     const botao = evento.target.closest('[data-editar-limite]');
     if (botao) editarLimiteCartao(botao.dataset.editarLimite);
   });
+  document
+    .getElementById('listaCartoes')
+    .addEventListener('click', (evento) => {
+      const botao = evento.target.closest('[data-pagar-fatura]');
+      if (botao) pagarFatura(botao.dataset.pagarFatura);
+    });
   window.addEventListener('pagehide', () => {
     clearTimeout(temporizadorLocal);
     salvarCache();

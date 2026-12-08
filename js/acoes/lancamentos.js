@@ -103,8 +103,9 @@ function enviarFormulario(evento) {
     const cartao = estado.contas.find(
       (c) => c.id === resultado.lancamento.contaId,
     );
-    if (cartao && ehCartao(cartao)) {
-      const pendente = valorPendenteDaCompra(resultado.lancamento, repeticao);
+    if (cartao && ehCartao(cartao) && resultado.lancamento.tipo === 'despesa') {
+      resultado.lancamento.pago = false;
+      const pendente = resultado.lancamento.valor;
       const disponivel = cartao.limite - usadoNoCartao(cartao.id);
       if (
         pendente > disponivel &&

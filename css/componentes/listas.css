@@ -122,3 +122,30 @@
 .meta-depositar .botao {
   height: 42px;
 }
+
+.composicao-cartao {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.composicao-cartao > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.composicao-cartao dt {
+  color: var(--texto-medio);
+}
+
+.composicao-cartao dd {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.acoes-cartao {
+  margin-top: 10px;
+}
