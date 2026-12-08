@@ -1,0 +1,84 @@
+@media (max-width: 1040px) {
+  .resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .painel-blocos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .controles-bloco [data-acao-bloco='largura'] {
+    display: none;
+  }
+
+  .grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .cabecalho-titulo p {
+    display: none;
+  }
+
+  .cabecalho {
+    padding: 10px 14px 8px;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .marca {
+    gap: 10px;
+  }
+
+  .marca-icone {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .cabecalho-titulo h1 {
+    font-size: 15px;
+  }
+
+  .resumo {
+    gap: 10px;
+  }
+
+  .cartao-resumo {
+    padding: 16px;
+  }
+
+  .cartao-resumo .valor {
+    font-size: 17px;
+  }
+
+  .bloco {
+    padding: 18px;
+  }
+
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .formulario-linha,
+  .formulario-meta,
+  .bloco-interno {
+    grid-template-columns: 1fr;
+  }
+
+  .linha-lancamento {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  .acoes-linha {
+    grid-column: 2/-1;
+    justify-content: flex-start;
+  }
+
+  .opcao-segmento span {
+    font-size: 12px;
+  }
+}

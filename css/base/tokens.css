@@ -1,0 +1,52 @@
+:root {
+  --canvas: #ede5dc;
+  --superficie: #f8f3ec;
+  --superficie-funda: #e9e0d5;
+  --sombra-clara: #ffffff;
+  --sombra-escura: #d0c5b8;
+  --azul: #a9c7dd;
+  --azul-texto: #3e6d8e;
+  --azul-suave: #dde9f3;
+  --menta: #bedfcd;
+  --menta-suave: #e2f1e9;
+  --pessego: #f3d5cb;
+  --verde-texto: #2d6a50;
+  --terra-texto: #9a4e3e;
+  --texto: #2c3845;
+  --texto-medio: #67737f;
+  --texto-claro: #98a2ac;
+  --borda: #e3dace;
+  --sobre-azul: #1b3346;
+  --raio-grande: 24px;
+  --raio: 14px;
+  --pilula: 999px;
+  --sombra-alta:
+    8px 8px 18px var(--sombra-escura), -8px -8px 18px var(--sombra-clara);
+  --sombra-baixa:
+    4px 4px 10px var(--sombra-escura), -4px -4px 10px var(--sombra-clara);
+  --sombra-funda:
+    inset 3px 3px 7px var(--sombra-escura),
+    inset -3px -3px 7px var(--sombra-clara);
+  --fonte: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --fonte-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+[data-tema='escuro'] {
+  --canvas: #1c232b;
+  --superficie: #252d37;
+  --superficie-funda: #1a2028;
+  --sombra-clara: #2e3845;
+  --sombra-escura: #141921;
+  --azul: #5c84a1;
+  --azul-texto: #b7d2e5;
+  --azul-suave: #2a3b4b;
+  --menta: #4f8270;
+  --menta-suave: #25382f;
+  --pessego: #6f5249;
+  --verde-texto: #9fd6be;
+  --terra-texto: #f0b9a8;
+  --texto: #e5ebf2;
+  --texto-medio: #a3afbc;
+  --texto-claro: #6d7b8a;
+  --borda: #2e3845;
+  --sobre-azul: #0e1821;
+}

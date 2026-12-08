@@ -1,0 +1,52 @@
+.area-grafico {
+  position: relative;
+  height: 240px;
+}
+.barra-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--borda);
+}
+.barra-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.barra-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.barra-cabecalho span:last-child {
+  font-family: var(--fonte-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-medio);
+  white-space: nowrap;
+}
+.barra-trilho {
+  height: 10px;
+  background: var(--superficie-funda);
+  border-radius: var(--pilula);
+  box-shadow: var(--sombra-funda);
+  overflow: hidden;
+}
+.barra-preenchimento {
+  height: 100%;
+  background: var(--azul);
+  border-radius: var(--pilula);
+  transition: width 0.3s;
+}
+.barra-item:nth-child(3n + 2) .barra-preenchimento {
+  background: var(--menta);
+}
+.barra-item:nth-child(3n + 3) .barra-preenchimento {
+  background: var(--pessego);
+}
+.barra-preenchimento.alerta {
+  background: var(--terra-texto);
+}
+.barra-preenchimento.atencao {
+  background: var(--pessego);
+}

@@ -1,0 +1,124 @@
+.lista-simples {
+  display: flex;
+  flex-direction: column;
+}
+.linha-simples {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--borda);
+  min-width: 0;
+}
+.linha-simples:first-child {
+  border-top: 0;
+}
+.linha-simples .texto {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+.linha-simples .texto strong {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.linha-simples .valor-simples {
+  font-family: var(--fonte-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-medio);
+  white-space: nowrap;
+}
+.subtitulo-grupo {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-claro);
+  margin: 16px 0 4px;
+}
+.orcamento {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--borda);
+}
+.orcamento:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.orcamento-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  gap: 10px;
+  align-items: center;
+}
+.orcamento-nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orcamento-entrada {
+  height: 34px;
+  text-align: right;
+}
+.texto-orcamento.alerta {
+  color: var(--terra-texto);
+}
+.texto-orcamento.atencao {
+  color: var(--azul-texto);
+}
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--borda);
+}
+.meta:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.meta-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.meta-nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta-rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--texto-medio);
+}
+.meta-rodape .mono {
+  font-family: var(--fonte-mono);
+  font-variant-numeric: tabular-nums;
+}
+.meta-depositar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.meta-depositar .botao {
+  height: 42px;
+}

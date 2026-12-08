@@ -1,0 +1,110 @@
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#filtroTexto {
+  grid-column: 1/-1;
+}
+.linha-lancamento {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 10px;
+  margin: 0 -10px;
+  border-top: 1px solid var(--borda);
+  border-radius: var(--raio);
+  transition: background 0.15s;
+}
+.linha-lancamento:hover {
+  background: var(--superficie-funda);
+}
+.linha-lancamento:first-child {
+  border-top: 0;
+}
+.data-lancamento {
+  font-family: var(--fonte-mono);
+  font-size: 12px;
+  color: var(--texto-medio);
+  font-variant-numeric: tabular-nums;
+}
+.texto-lancamento {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.texto-lancamento strong {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.texto-lancamento .ajuda {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.coluna-valor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.valor-lancamento {
+  font-family: var(--fonte-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+.valor-lancamento.receita {
+  color: var(--azul-texto);
+}
+.linha-lancamento.atrasado .data-lancamento {
+  color: var(--terra-texto);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--pilula);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.status-pago {
+  background: var(--menta-suave);
+  color: var(--verde-texto);
+}
+.status-pendente {
+  background: var(--azul-suave);
+  color: var(--azul-texto);
+}
+.status-atrasado {
+  background: var(--pessego);
+  color: var(--terra-texto);
+}
+.acoes-linha {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.vazio {
+  padding: 28px 0;
+  text-align: center;
+  color: var(--texto-claro);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.vazio svg.lucide {
+  width: 28px;
+  height: 28px;
+  color: var(--texto-claro);
+}

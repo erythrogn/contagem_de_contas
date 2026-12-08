@@ -1,0 +1,46 @@
+.so-impressao {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    background: #ffffff;
+  }
+  .cabecalho,
+  .nao-imprimir,
+  .notificacao,
+  .tela-entrada,
+  .indicador-salvo {
+    display: none !important;
+  }
+  .painel {
+    padding: 0;
+    max-width: none;
+    gap: 12px;
+  }
+  .so-impressao {
+    display: block;
+    font-size: 12px;
+    color: #5e6c7b;
+  }
+  .bloco,
+  .cartao-resumo {
+    box-shadow: none;
+    border: 1px solid #dce2ea;
+    break-inside: avoid;
+    background: #ffffff;
+  }
+  .painel-blocos {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .resumo {
+    gap: 8px;
+  }
+  .linha-lancamento {
+    break-inside: avoid;
+  }
+}

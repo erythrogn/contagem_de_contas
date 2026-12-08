@@ -1,0 +1,22 @@
+.notificacao {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  max-width: 420px;
+  padding: 12px 18px;
+  background: var(--superficie);
+  border-radius: var(--pilula);
+  box-shadow: var(--sombra-alta);
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+  z-index: 20;
+}
+.notificacao.visivel {
+  opacity: 1;
+  transform: none;
+}

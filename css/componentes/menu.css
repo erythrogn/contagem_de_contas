@@ -1,0 +1,80 @@
+.botao-menu {
+  display: none;
+}
+
+.titulo-menu {
+  display: none;
+}
+
+.fundo-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: rgba(28, 35, 43, 0.32);
+}
+
+@media (max-width: 560px) {
+  .botao-menu {
+    display: inline-flex;
+    position: relative;
+    z-index: 21;
+    margin-left: auto;
+  }
+
+  .cabecalho-acoes {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    width: min(84vw, 320px);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 76px 18px 24px;
+    overflow-y: auto;
+    background: var(--superficie);
+    box-shadow: var(--sombra-alta);
+    transform: translateX(110%);
+    transition: transform 0.25s ease;
+  }
+
+  .cabecalho-acoes.aberto {
+    transform: none;
+  }
+
+  .cabecalho-acoes > .botao,
+  .acoes-dados .botao {
+    width: 100%;
+    justify-content: flex-start;
+    height: 44px;
+  }
+
+  .acoes-dados {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .titulo-menu {
+    display: block;
+    margin: 14px 4px 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--texto-claro);
+  }
+
+  .usuario {
+    margin-top: auto;
+    justify-content: space-between;
+  }
+
+  .nome-usuario {
+    display: block;
+    max-width: none;
+  }
+}
