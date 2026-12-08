@@ -78,8 +78,16 @@ select.entrada{cursor:pointer}
 .cartao-resumo .rotulo{font-size:12px;color:var(--texto-medio);font-weight:500}
 .cartao-resumo .valor{font-size:22px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .cartao-resumo.destaque{background:var(--azul-suave)}
-.colunas-principais{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
-.colunas-secundarias{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.painel-blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.painel-blocos>.largo{grid-column:1/-1}
+.bloco-painel{position:relative}
+.bloco-painel[hidden]{display:none!important}
+.controles-bloco{display:none;position:absolute;top:-16px;right:16px;z-index:2;gap:4px;padding:4px;border-radius:999px;background:var(--superficie);box-shadow:var(--sombra-baixa)}
+.painel-editavel .controles-bloco{display:flex}
+.painel-editavel .bloco-painel{outline:2px dashed var(--azul);outline-offset:6px}
+.barra-ocultos{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:var(--raio-grande);background:var(--superficie);box-shadow:var(--sombra-baixa)}
+.barra-ocultos[hidden]{display:none}
+.acoes-ocultos{display:flex;gap:8px;flex-wrap:wrap;flex:1}
 .segmento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;padding:6px;border-radius:var(--pilula);background:var(--superficie-funda);box-shadow:var(--sombra-funda)}
 .segmento-3{grid-template-columns:repeat(3,1fr)}
 .opcao-segmento{position:relative;cursor:pointer}
@@ -155,7 +163,7 @@ select.entrada{cursor:pointer}
 .resumo{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:960px){
-.colunas-principais,.colunas-secundarias{grid-template-columns:minmax(0,1fr)}
+.painel-blocos{grid-template-columns:minmax(0,1fr)}
 .grade{grid-template-columns:1fr}
 }
 @media (max-width:560px){
@@ -179,8 +187,7 @@ body{background:#FFFFFF}
 .painel{padding:0;max-width:none;gap:12px}
 .so-impressao{display:block;font-size:12px;color:#5E6C7B}
 .bloco,.cartao-resumo{box-shadow:none;border:1px solid #DCE2EA;break-inside:avoid;background:#FFFFFF}
-.colunas-principais,.colunas-secundarias{grid-template-columns:1fr 1fr;gap:12px}
-.colunas-principais{grid-template-columns:1fr}
+.painel-blocos{grid-template-columns:1fr 1fr;gap:12px}
 .resumo{gap:8px}
 .linha-lancamento{break-inside:avoid}
 }
@@ -196,6 +203,7 @@ body{background:#FFFFFF}
 </div>
 </div>
 <div class="cabecalho-acoes">
+<button id="personalizarPainel" class="botao botao-discreto nao-imprimir" type="button" aria-pressed="false"></button>
 <button id="alternarPrivacidade" class="botao botao-discreto" type="button"></button>
 <button id="alternarTema" class="botao botao-discreto" type="button"></button>
 <div class="acoes-dados" id="acoesDados" hidden>
@@ -249,8 +257,8 @@ body{background:#FFFFFF}
 <strong class="valor" id="resumoResultado"></strong><span class="ajuda" id="resumoPendencias"></span>
 </article>
 </section>
-<section class="colunas-principais">
-<div class="bloco nao-imprimir" id="blocoFormulario">
+<section class="painel-blocos" id="painelBlocos">
+<div class="bloco nao-imprimir bloco-painel" data-bloco="formulario" id="blocoFormulario">
 <div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip"><i data-lucide="plus" aria-hidden="true"></i></span><h2 class="bloco-titulo" id="tituloFormulario">Novo lançamento</h2></div></div>
 <form id="formLancamento" novalidate>
 <div class="segmento segmento-3">
@@ -278,7 +286,7 @@ body{background:#FFFFFF}
 </div>
 </form>
 </div>
-<div class="bloco">
+<div class="bloco bloco-painel" data-bloco="lancamentos">
 <div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="calendar" aria-hidden="true"></i></span><h2 class="bloco-titulo">Lançamentos do mês</h2></div><span class="badge" id="contadorLancamentos">0</span></div>
 <div class="filtros nao-imprimir">
 <input id="filtroTexto" class="entrada" placeholder="Buscar descrição" autocomplete="off" aria-label="Buscar descrição">
@@ -288,18 +296,12 @@ body{background:#FFFFFF}
 </div>
 <div id="listaLancamentos"></div>
 </div>
-</section>
-<section class="colunas-secundarias">
-<div class="bloco"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="chart-column" aria-hidden="true"></i></span><h2 class="bloco-titulo">Despesas por categoria</h2></div></div><div id="graficoCategorias"></div></div>
-<div class="bloco"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="landmark" aria-hidden="true"></i></span><h2 class="bloco-titulo" id="tituloSaldos">Saldos por conta</h2></div></div><div class="lista-simples" id="listaSaldos"></div></div>
-</section>
-<section class="colunas-secundarias">
-<div class="bloco"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="trending-up" aria-hidden="true"></i></span><h2 class="bloco-titulo">Evolução do saldo (12 meses)</h2></div></div><div class="area-grafico"><canvas id="graficoSaldo" aria-label="Evolução do saldo"></canvas></div></div>
-<div class="bloco"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-menta"><i data-lucide="scale" aria-hidden="true"></i></span><h2 class="bloco-titulo">Receitas x despesas (6 meses)</h2></div></div><div class="area-grafico"><canvas id="graficoFluxo" aria-label="Receitas e despesas por mês"></canvas></div><p class="ajuda" id="avisoGraficos" hidden>Gráficos indisponíveis: não foi possível carregar a biblioteca.</p></div>
-</section>
-<section class="colunas-secundarias">
-<div class="bloco"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span><h2 class="bloco-titulo">Orçamento mensal</h2></div></div><p class="ajuda" style="margin:-8px 0 12px">Defina um limite por categoria de despesa. Deixe vazio para não limitar.</p><div id="listaOrcamentos"></div></div>
-<div class="bloco"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-menta"><i data-lucide="piggy-bank" aria-hidden="true"></i></span><h2 class="bloco-titulo">Metas de economia</h2></div></div>
+<div class="bloco bloco-painel" data-bloco="categorias-despesa"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="chart-column" aria-hidden="true"></i></span><h2 class="bloco-titulo">Despesas por categoria</h2></div></div><div id="graficoCategorias"></div></div>
+<div class="bloco bloco-painel" data-bloco="saldos"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="landmark" aria-hidden="true"></i></span><h2 class="bloco-titulo" id="tituloSaldos">Saldos por conta</h2></div></div><div class="lista-simples" id="listaSaldos"></div></div>
+<div class="bloco bloco-painel" data-bloco="evolucao"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="trending-up" aria-hidden="true"></i></span><h2 class="bloco-titulo">Evolução do saldo (12 meses)</h2></div></div><div class="area-grafico"><canvas id="graficoSaldo" aria-label="Evolução do saldo"></canvas></div></div>
+<div class="bloco bloco-painel" data-bloco="receitas-despesas"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-menta"><i data-lucide="scale" aria-hidden="true"></i></span><h2 class="bloco-titulo">Receitas x despesas (6 meses)</h2></div></div><div class="area-grafico"><canvas id="graficoFluxo" aria-label="Receitas e despesas por mês"></canvas></div><p class="ajuda" id="avisoGraficos" hidden>Gráficos indisponíveis: não foi possível carregar a biblioteca.</p></div>
+<div class="bloco bloco-painel" data-bloco="orcamento"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span><h2 class="bloco-titulo">Orçamento mensal</h2></div></div><p class="ajuda" style="margin:-8px 0 12px">Defina um limite por categoria de despesa. Deixe vazio para não limitar.</p><div id="listaOrcamentos"></div></div>
+<div class="bloco bloco-painel" data-bloco="metas"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-menta"><i data-lucide="piggy-bank" aria-hidden="true"></i></span><h2 class="bloco-titulo">Metas de economia</h2></div></div>
 <form id="formMeta" class="formulario-meta" novalidate>
 <input id="campoNomeMeta" class="entrada" maxlength="60" placeholder="Nome da meta" autocomplete="off" aria-label="Nome da meta">
 <input id="campoAlvoMeta" class="entrada entrada-mono" inputmode="decimal" placeholder="Valor alvo (R$)" autocomplete="off" aria-label="Valor alvo">
@@ -307,9 +309,7 @@ body{background:#FFFFFF}
 </form>
 <div id="listaMetas"></div>
 </div>
-</section>
-<section class="colunas-secundarias nao-imprimir">
-<div class="bloco">
+<div class="bloco bloco-painel" data-bloco="contas">
 <div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="landmark" aria-hidden="true"></i></span><h2 class="bloco-titulo">Contas</h2></div></div>
 <form id="formConta" class="formulario-linha" novalidate>
 <input id="campoNomeConta" class="entrada" maxlength="60" placeholder="Nome da conta" autocomplete="off" aria-label="Nome da conta">
@@ -318,7 +318,7 @@ body{background:#FFFFFF}
 </form>
 <div class="lista-simples" id="listaContas"></div>
 </div>
-<div class="bloco">
+<div class="bloco bloco-painel" data-bloco="categorias">
 <div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-menta"><i data-lucide="tag" aria-hidden="true"></i></span><h2 class="bloco-titulo">Categorias</h2></div></div>
 <form id="formCategoria" class="formulario-linha" novalidate>
 <input id="campoNomeCategoria" class="entrada" maxlength="60" placeholder="Nome da categoria" autocomplete="off" aria-label="Nome da categoria">
@@ -327,13 +327,16 @@ body{background:#FFFFFF}
 </form>
 <div id="listaCategorias"></div>
 </div>
-</section>
-<section class="nao-imprimir">
-<div class="bloco">
+<div class="bloco bloco-painel" data-bloco="recorrencias">
 <div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="repeat" aria-hidden="true"></i></span><h2 class="bloco-titulo">Recorrências e parcelamentos</h2></div></div>
 <div id="listaRecorrencias"></div>
 </div>
 </section>
+<div class="barra-ocultos nao-imprimir" id="barraOcultos" hidden>
+<span class="ajuda">Blocos ocultos: clique para mostrar novamente.</span>
+<div class="acoes-ocultos" id="listaOcultos"></div>
+<button id="restaurarPainel" class="botao botao-discreto" type="button">Restaurar layout padrão</button>
+</div>
 </main>
 <input type="file" id="arquivoImportar" accept="application/json,.json" hidden>
 <div id="notificacao" class="notificacao" role="status" aria-live="polite"></div>
@@ -464,7 +467,8 @@ categorias:CATEGORIAS_PADRAO.map(c=>({id:novoId(),nome:c.nome,tipo:c.tipo})),
 lancamentos:[],
 recorrencias:[],
 orcamentos:{},
-metas:[]
+metas:[],
+painel:painelPadrao()
 };
 }
 function normalizarEstado(dados){
@@ -517,7 +521,7 @@ if(idsCategorias.has(id)&&Number.isInteger(valor)&&valor>0)orcamentos[id]=valor;
 const metas=(Array.isArray(dados.metas)?dados.metas:[])
 .filter(m=>m&&typeof m.nome==='string'&&m.nome.trim()&&Number.isInteger(m.alvo)&&m.alvo>0)
 .map(m=>({id:String(m.id||novoId()),nome:m.nome.trim().slice(0,60),alvo:m.alvo,atual:inteiroSeguro(m.atual)>0?m.atual:0}));
-return {versao:2,contas,categorias,lancamentos,recorrencias,orcamentos,metas};
+return {versao:2,contas,categorias,lancamentos,recorrencias,orcamentos,metas,painel:normalizarPainel(dados.painel)};
 }
 function saldosPorConta(ate){
 const mapa=new Map(estado.contas.map(c=>[c.id,c.saldoInicial]));
@@ -1185,6 +1189,7 @@ graficoSaldo=null;
 graficoFluxo=null;
 }
 function renderizarTudo(){
+aplicarLayoutPainel();
 renderizarSeletores();
 renderizarResumo();
 renderizarListaLancamentos();
@@ -1592,6 +1597,22 @@ document.getElementById('listaRecorrencias').addEventListener('click',evento=>{
 const botao=evento.target.closest('[data-recorrencia-remover]');
 if(botao)removerRecorrencia(botao.dataset.recorrenciaRemover);
 });
+document.getElementById('personalizarPainel').addEventListener('click',alternarEdicaoPainel);
+document.getElementById('painelBlocos').addEventListener('click',evento=>{
+const botao=evento.target.closest('[data-acao-bloco]');
+if(!botao)return;
+const id=botao.closest('[data-bloco]').dataset.bloco;
+const acao=botao.dataset.acaoBloco;
+if(acao==='subir')moverBloco(id,-1);
+else if(acao==='descer')moverBloco(id,1);
+else if(acao==='largura')alternarLargura(id);
+else ocultarBloco(id);
+});
+document.getElementById('barraOcultos').addEventListener('click',evento=>{
+const botao=evento.target.closest('[data-mostrar]');
+if(botao)mostrarBloco(botao.dataset.mostrar);
+});
+document.getElementById('restaurarPainel').addEventListener('click',restaurarPainel);
 window.addEventListener('pagehide',()=>{clearTimeout(temporizadorLocal);salvarCache();});
 document.addEventListener('visibilitychange',()=>{
 if(document.visibilityState==='hidden'){
@@ -1605,6 +1626,99 @@ if(!window.Chart)document.getElementById('avisoGraficos').hidden=false;
 atualizarGraficos();
 });
 }
+const BLOCOS_PAINEL=[
+{id:'formulario',nome:'Novo lançamento'},
+{id:'lancamentos',nome:'Lançamentos do mês'},
+{id:'categorias-despesa',nome:'Despesas por categoria'},
+{id:'saldos',nome:'Saldos por conta'},
+{id:'evolucao',nome:'Evolução do saldo'},
+{id:'receitas-despesas',nome:'Receitas x despesas'},
+{id:'orcamento',nome:'Orçamento mensal'},
+{id:'metas',nome:'Metas de economia'},
+{id:'contas',nome:'Contas'},
+{id:'categorias',nome:'Categorias'},
+{id:'recorrencias',nome:'Recorrências e parcelamentos'}
+];
+const LARGOS_PADRAO=['evolucao','recorrencias'];
+let editandoPainel=false;
+function painelPadrao(){return {ordem:BLOCOS_PAINEL.map(b=>b.id),ocultos:[],largos:[...LARGOS_PADRAO]};}
+function normalizarPainel(dados){
+const ids=BLOCOS_PAINEL.map(b=>b.id);
+const filtrar=lista=>Array.isArray(lista)?[...new Set(lista.filter(id=>ids.includes(id)))]:null;
+const ordem=[...new Set([...(filtrar(dados&&dados.ordem)||[]),...ids])];
+const ocultos=filtrar(dados&&dados.ocultos)||[];
+const largos=filtrar(dados&&dados.largos)||[...LARGOS_PADRAO];
+return {ordem,ocultos,largos};
+}
+function criarControlesPainel(){
+document.querySelectorAll('#painelBlocos [data-bloco]').forEach(bloco=>{
+const nome=BLOCOS_PAINEL.find(b=>b.id===bloco.dataset.bloco).nome;
+const controles=document.createElement('div');
+controles.className='controles-bloco nao-imprimir';
+controles.innerHTML=`<button type="button" class="botao botao-icone botao-discreto" data-acao-bloco="subir" title="Mover para cima" aria-label="Mover ${nome} para cima">${icone('arrow-up')}</button><button type="button" class="botao botao-icone botao-discreto" data-acao-bloco="descer" title="Mover para baixo" aria-label="Mover ${nome} para baixo">${icone('arrow-down')}</button><button type="button" class="botao botao-icone botao-discreto" data-acao-bloco="largura" title="Alternar largura" aria-label="Alternar largura de ${nome}">${icone('maximize-2')}</button><button type="button" class="botao botao-icone botao-discreto" data-acao-bloco="ocultar" title="Ocultar bloco" aria-label="Ocultar ${nome}">${icone('eye-off')}</button>`;
+bloco.prepend(controles);
+});
+}
+function aplicarLayoutPainel(){
+if(!estado.painel)estado.painel=painelPadrao();
+const painel=document.getElementById('painelBlocos');
+const configuracao=estado.painel;
+configuracao.ordem.forEach(id=>{
+const bloco=painel.querySelector(`[data-bloco="${id}"]`);
+if(bloco)painel.appendChild(bloco);
+});
+BLOCOS_PAINEL.forEach(({id})=>{
+const bloco=painel.querySelector(`[data-bloco="${id}"]`);
+bloco.hidden=configuracao.ocultos.includes(id);
+bloco.classList.toggle('largo',configuracao.largos.includes(id));
+});
+painel.classList.toggle('painel-editavel',editandoPainel);
+document.getElementById('barraOcultos').hidden=!(editandoPainel&&configuracao.ocultos.length);
+document.getElementById('listaOcultos').innerHTML=configuracao.ocultos.map(id=>{
+const nome=BLOCOS_PAINEL.find(b=>b.id===id).nome;
+return `<button type="button" class="botao botao-discreto" data-mostrar="${id}">${icone('eye')}<span>${nome}</span></button>`;
+}).join('');
+const botao=document.getElementById('personalizarPainel');
+botao.setAttribute('aria-pressed',String(editandoPainel));
+botao.innerHTML=`${icone(editandoPainel?'check':'layout-grid')}<span class="rotulo-botao">${editandoPainel?'Concluir':'Personalizar painel'}</span>`;
+}
+function alternarEdicaoPainel(){
+editandoPainel=!editandoPainel;
+aplicarLayoutPainel();
+atualizarIcones();
+}
+function moverBloco(id,direcao){
+const ordem=estado.painel.ordem;
+const posicao=ordem.indexOf(id);
+let destino=posicao+direcao;
+while(destino>=0&&destino<ordem.length&&estado.painel.ocultos.includes(ordem[destino]))destino+=direcao;
+if(destino<0||destino>=ordem.length)return;
+[ordem[posicao],ordem[destino]]=[ordem[destino],ordem[posicao]];
+atualizarTudo();
+}
+function alternarLargura(id){
+const largos=estado.painel.largos;
+const indice=largos.indexOf(id);
+if(indice>=0)largos.splice(indice,1);
+else largos.push(id);
+atualizarTudo();
+}
+function ocultarBloco(id){
+const nome=BLOCOS_PAINEL.find(b=>b.id===id).nome;
+if(!estado.painel.ocultos.includes(id))estado.painel.ocultos.push(id);
+atualizarTudo();
+notificar(`"${nome}" ocultado. Use a barra abaixo para mostrar de novo.`);
+}
+function mostrarBloco(id){
+estado.painel.ocultos=estado.painel.ocultos.filter(item=>item!==id);
+atualizarTudo();
+}
+function restaurarPainel(){
+if(!confirm('Restaurar a ordem, a largura e a visibilidade padrão dos blocos?'))return;
+estado.painel=painelPadrao();
+atualizarTudo();
+notificar('Layout padrão restaurado.');
+}
 function iniciar(){
 carregarPreferencias();
 aplicarPreferencias();
@@ -1614,6 +1728,7 @@ estado=criarEstadoPadrao();
 vincularEventos();
 definirDataPadrao();
 atualizarFormularioTipo();
+criarControlesPainel();
 renderizarTudo();
 if(!ID_CLIENTE_GOOGLE){
 mostrarEntrada('Configuração pendente: informe o ID de cliente do Google na constante ID_CLIENTE_GOOGLE.');
