@@ -3,6 +3,7 @@ const BLOCOS_PAINEL = [
   { id: 'categorias-despesa', nome: 'Despesas por categoria' },
   { id: 'evolucao', nome: 'Evolução do saldo' },
   { id: 'receitas-despesas', nome: 'Receitas x despesas' },
+  { id: 'pop-it', nome: 'Pop it' },
 ];
 
 const LARGOS_PADRAO = ['evolucao'];

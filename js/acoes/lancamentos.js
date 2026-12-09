@@ -159,10 +159,14 @@ function excluirLancamento(id) {
     );
     if (rec) rec.excluidos.push(lancamento.data.slice(0, 7));
   }
+  const vinculado = Boolean(metaDoLancamento(id));
+  desfazerMovimentoMeta(id);
   estado.lancamentos = estado.lancamentos.filter((l) => l.id !== id);
   if (edicaoId === id) sairEdicao();
   atualizarTudo();
-  notificar('Lançamento excluído.');
+  notificar(
+    vinculado ? 'Lançamento excluído e meta ajustada.' : 'Lançamento excluído.',
+  );
 }
 
 function alternarPagamento(id) {
@@ -272,6 +276,22 @@ function salvarEdicao(dados) {
       )
     )
       return false;
+  }
+  if (metaDoLancamento(original.id)) {
+    if (novo.tipo !== original.tipo) {
+      notificar(
+        'Movimentações de metas não mudam de tipo. Exclua e lance de novo.',
+      );
+      return false;
+    }
+    if (contaEhCartao(novo.contaId)) {
+      notificar('Movimentações de metas usam conta bancária, não cartão.');
+      return false;
+    }
+    if (!sincronizarMovimentoMeta(original, novo)) {
+      notificar('Esse valor deixaria a meta com saldo negativo.');
+      return false;
+    }
   }
   if (novo.tipo === 'transferencia' && original.tipo !== 'transferencia')
     converterEmTransferencia(novo, novo.contaDestinoId);

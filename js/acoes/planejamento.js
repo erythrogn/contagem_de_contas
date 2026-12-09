@@ -13,10 +13,25 @@ function alterarOrcamento(evento) {
   atualizarTudo();
 }
 
+function contaBancariaDaMeta(meta) {
+  const ultimo = [...(meta.movimentos || [])].sort((a, b) =>
+    b.data.localeCompare(a.data),
+  )[0];
+  const usada =
+    ultimo &&
+    estado.contas.find((c) => c.id === ultimo.contaId && !ehCartao(c));
+  return usada || estado.contas.find((c) => !ehCartao(c)) || null;
+}
+
 function criarMeta(evento) {
   evento.preventDefault();
   const nome = document.getElementById('campoNomeMeta').value.trim();
   const alvo = lerValor(document.getElementById('campoAlvoMeta').value);
+  const brutoGuardado = document.getElementById('campoGuardadoMeta').value;
+  const guardado = brutoGuardado.trim() ? lerValor(brutoGuardado) : 0;
+  const conta = estado.contas.find(
+    (c) => c.id === document.getElementById('campoContaMeta').value,
+  );
   if (!nome) {
     notificar('Informe o nome da meta.');
     return;
@@ -25,14 +40,24 @@ function criarMeta(evento) {
     notificar('Informe um valor alvo maior que zero.');
     return;
   }
-  estado.metas.push({
+  if (!Number.isFinite(guardado) || guardado < 0) {
+    notificar('Valor já guardado inválido.');
+    return;
+  }
+  if (guardado > 0 && (!conta || ehCartao(conta))) {
+    notificar('Escolha a conta bancária de onde sai o valor já guardado.');
+    return;
+  }
+  const meta = {
     id: novoId(),
     nome: nome.slice(0, 60),
     alvo,
     atual: 0,
     reserva: document.getElementById('campoReservaMeta').checked,
     movimentos: [],
-  });
+  };
+  estado.metas.push(meta);
+  if (guardado > 0) registrarMovimentoMeta(meta, 'guardar', guardado, conta);
   document.getElementById('formMeta').reset();
   atualizarTudo();
   notificar('Meta criada.');
@@ -60,37 +85,7 @@ function depositarMeta(evento) {
     notificar('O valor é maior que o saldo guardado nesta meta.');
     return;
   }
-  const data = hojeIso();
-  const lancamento = {
-    id: novoId(),
-    data,
-    descricao: `${retirar ? 'Resgate' : 'Aporte'}: ${meta.nome}`.slice(0, 80),
-    valor,
-    tipo: retirar ? 'receita' : 'despesa',
-    contaId: conta.id,
-    contaDestinoId: null,
-    categoriaId: categoriaDeMovimento(
-      retirar ? NOME_CATEGORIA_RESGATE : NOME_CATEGORIA_APORTE,
-      retirar ? 'receita' : 'despesa',
-    ),
-    pago: true,
-    recorrenciaId: null,
-    pagamentoFatura: false,
-    parcela: null,
-  };
-  estado.lancamentos.push(lancamento);
-  meta.atual += retirar ? -valor : valor;
-  meta.movimentos = [
-    ...(meta.movimentos || []),
-    {
-      id: novoId(),
-      data,
-      tipo: retirar ? 'retirar' : 'guardar',
-      valor,
-      contaId: conta.id,
-      lancamentoId: lancamento.id,
-    },
-  ];
+  registrarMovimentoMeta(meta, retirar ? 'retirar' : 'guardar', valor, conta);
   formulario.reset();
   atualizarTudo();
   if (retirar) notificar(`Resgate registrado em ${conta.nome}.`);
@@ -126,7 +121,23 @@ function editarMeta(id) {
 
 function removerMeta(id) {
   const meta = estado.metas.find((m) => m.id === id);
-  if (!meta || !confirm(`Excluir a meta "${meta.nome}"?`)) return;
+  if (!meta) return;
+  if (meta.atual > 0) {
+    const conta = contaBancariaDaMeta(meta);
+    if (!conta) {
+      notificar('Crie uma conta bancária para receber o saldo desta meta.');
+      return;
+    }
+    if (
+      !confirm(
+        `Excluir a meta "${meta.nome}"? Os ${moeda(meta.atual)} guardados voltam para ${conta.nome} como resgate.`,
+      )
+    )
+      return;
+    registrarMovimentoMeta(meta, 'retirar', meta.atual, conta);
+  } else if (!confirm(`Excluir a meta "${meta.nome}"?`)) {
+    return;
+  }
   estado.metas = estado.metas.filter((m) => m.id !== id);
   atualizarTudo();
 }

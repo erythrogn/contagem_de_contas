@@ -120,7 +120,6 @@
   gap: 8px;
 }
 .campo-reserva {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -169,4 +168,17 @@
 
 .acoes-cartao {
   margin-top: 10px;
+}
+
+.linha-meta-extra {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  .linha-meta-extra {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -77,9 +77,25 @@ function atualizarGraficos() {
       saldosPorConta(fimDoMes(m)).reduce((soma, item) => soma + item.saldo, 0) /
       100,
   );
+  const comMetas = meses12.map(
+    (m) =>
+      (saldosPorConta(fimDoMes(m)).reduce(
+        (soma, item) => soma + item.saldo,
+        0,
+      ) +
+        saldoDasMetas(fimDoMes(m))) /
+      100,
+  );
   const meses6 = ultimosMeses(mesReferencia, 6);
   const totais = meses6.map((m) => totalDe(lancamentosDoMes(m)));
   const opcoes = opcoesGraficos();
+  const opcoesSaldo = {
+    ...opcoes,
+    plugins: {
+      ...(opcoes.plugins || {}),
+      legend: { display: true, position: 'bottom' },
+    },
+  };
   const azulTexto = corCss('--azul-texto');
   const dadosSaldo = {
     labels: meses12.map(rotuloMesCurto),
@@ -95,17 +111,27 @@ function atualizarGraficos() {
         pointBackgroundColor: azulTexto,
         borderWidth: 2,
       },
+      {
+        label: 'Com metas',
+        data: comMetas,
+        borderColor: corCss('--pessego'),
+        borderDash: [6, 4],
+        fill: false,
+        tension: 0.35,
+        pointRadius: 2,
+        borderWidth: 2,
+      },
     ],
   };
   if (!graficoSaldo) {
     graficoSaldo = new Chart(document.getElementById('graficoSaldo'), {
       type: 'line',
       data: dadosSaldo,
-      options: opcoes,
+      options: opcoesSaldo,
     });
   } else {
     graficoSaldo.data = dadosSaldo;
-    graficoSaldo.options = opcoes;
+    graficoSaldo.options = opcoesSaldo;
     graficoSaldo.update();
   }
   const dadosFluxo = {

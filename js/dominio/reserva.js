@@ -34,3 +34,93 @@ function coberturaReserva(mes) {
   const media = mediaMensalDespesas(mes);
   return { total, media, meses: media > 0 ? total / media : null };
 }
+
+function assinadoMovimento(movimento) {
+  return movimento.tipo === 'guardar' ? movimento.valor : -movimento.valor;
+}
+
+// Saldo guardado em todas as metas numa data (ou agora, se ate for nulo).
+// Valores anteriores ao historico de movimentos ficam como base fixa.
+function saldoDasMetas(ate = null) {
+  return estado.metas.reduce((soma, meta) => {
+    const movimentos = meta.movimentos || [];
+    const total = movimentos.reduce((s, mv) => s + assinadoMovimento(mv), 0);
+    const base = meta.atual - total;
+    const ateData = movimentos
+      .filter((mv) => !ate || mv.data <= ate)
+      .reduce((s, mv) => s + assinadoMovimento(mv), 0);
+    return soma + base + ateData;
+  }, 0);
+}
+
+// Cria o lancamento na conta e registra o movimento na meta.
+function registrarMovimentoMeta(meta, tipo, valor, conta, data = hojeIso()) {
+  const retirar = tipo === 'retirar';
+  const lancamento = {
+    id: novoId(),
+    data,
+    descricao: `${retirar ? 'Resgate' : 'Aporte'}: ${meta.nome}`.slice(0, 80),
+    valor,
+    tipo: retirar ? 'receita' : 'despesa',
+    contaId: conta.id,
+    contaDestinoId: null,
+    categoriaId: categoriaDeMovimento(
+      retirar ? NOME_CATEGORIA_RESGATE : NOME_CATEGORIA_APORTE,
+      retirar ? 'receita' : 'despesa',
+    ),
+    pago: true,
+    recorrenciaId: null,
+    pagamentoFatura: false,
+    parcela: null,
+  };
+  estado.lancamentos.push(lancamento);
+  meta.atual += retirar ? -valor : valor;
+  meta.movimentos = [
+    ...(meta.movimentos || []),
+    {
+      id: novoId(),
+      data,
+      tipo: retirar ? 'retirar' : 'guardar',
+      valor,
+      contaId: conta.id,
+      lancamentoId: lancamento.id,
+    },
+  ];
+  return lancamento;
+}
+
+function metaDoLancamento(lancamentoId) {
+  for (const meta of estado.metas) {
+    const movimento = (meta.movimentos || []).find(
+      (mv) => mv.lancamentoId === lancamentoId,
+    );
+    if (movimento) return { meta, movimento };
+  }
+  return null;
+}
+
+function desfazerMovimentoMeta(lancamentoId) {
+  const vinculo = metaDoLancamento(lancamentoId);
+  if (!vinculo) return;
+  const { meta, movimento } = vinculo;
+  meta.atual -= assinadoMovimento(movimento);
+  meta.movimentos = meta.movimentos.filter((mv) => mv !== movimento);
+}
+
+// Aplica a edicao de um lancamento vinculado a uma meta. Retorna false sem
+// alterar nada se o novo valor deixar a meta negativa.
+function sincronizarMovimentoMeta(original, novo) {
+  const vinculo = metaDoLancamento(original.id);
+  if (!vinculo) return true;
+  const { meta, movimento } = vinculo;
+  const atual =
+    meta.atual -
+    assinadoMovimento(movimento) +
+    (movimento.tipo === 'guardar' ? novo.valor : -novo.valor);
+  if (atual < 0) return false;
+  meta.atual = atual;
+  movimento.valor = novo.valor;
+  movimento.data = novo.data;
+  movimento.contaId = novo.contaId;
+  return true;
+}

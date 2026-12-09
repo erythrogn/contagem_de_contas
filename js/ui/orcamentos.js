@@ -6,12 +6,7 @@ function renderizarOrcamentos() {
       '<div class="vazio"><span>Cadastre categorias de despesa para definir limites.</span></div>';
     return;
   }
-  const gastos = new Map();
-  lancamentosDoMes(mesReferencia)
-    .filter((l) => l.tipo === 'despesa')
-    .forEach((l) => {
-      gastos.set(l.categoriaId, (gastos.get(l.categoriaId) || 0) + l.valor);
-    });
+  const gastos = gastosPorCategoria(mesReferencia);
   alvo.innerHTML = despesas
     .map((c) => {
       const limite = estado.orcamentos[c.id] || 0;

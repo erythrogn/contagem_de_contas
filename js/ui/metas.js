@@ -28,6 +28,10 @@ function renderizarCoberturaReserva() {
 
 function renderizarMetas() {
   const alvo = document.getElementById('listaMetas');
+  const selecaoConta = document.getElementById('campoContaMeta');
+  const contaAnterior = selecaoConta.value;
+  selecaoConta.innerHTML = opcoesContasBancarias();
+  if (contaAnterior) selecaoConta.value = contaAnterior;
   if (!estado.metas.length) {
     alvo.innerHTML = `<div class="vazio">${icone('piggy-bank')}<span>Crie uma meta para começar a guardar dinheiro.</span></div>`;
     renderizarCoberturaReserva();

@@ -27,6 +27,26 @@ function lancamentosDoMes(mes) {
   return estado.lancamentos.filter((l) => l.data.startsWith(`${mes}-`));
 }
 
+function gastosPorCategoria(mes) {
+  const gastos = new Map();
+  lancamentosDoMes(mes)
+    .filter((l) => l.tipo === 'despesa')
+    .forEach((l) => {
+      gastos.set(l.categoriaId, (gastos.get(l.categoriaId) || 0) + l.valor);
+    });
+  return gastos;
+}
+
+function orcamentosEstourados(mes) {
+  const gastos = gastosPorCategoria(mes);
+  return estado.categorias.filter(
+    (c) =>
+      c.tipo === 'despesa' &&
+      estado.orcamentos[c.id] &&
+      (gastos.get(c.id) || 0) > estado.orcamentos[c.id],
+  ).length;
+}
+
 function totalDe(lista) {
   return lista.reduce(
     (total, l) => {
