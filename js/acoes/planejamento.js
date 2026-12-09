@@ -51,6 +51,32 @@ function depositarMeta(evento) {
   );
 }
 
+function editarMeta(id) {
+  const meta = estado.metas.find((m) => m.id === id);
+  if (!meta) return;
+  const bruto = prompt('Nome da meta', meta.nome);
+  if (bruto === null) return;
+  const nome = bruto.trim();
+  if (!nome) {
+    notificar('Informe o nome da meta.');
+    return;
+  }
+  const alvoBruto = prompt(
+    `Valor alvo de ${nome} (R$)`,
+    (meta.alvo / 100).toFixed(2).replace('.', ','),
+  );
+  if (alvoBruto === null) return;
+  const alvo = lerValor(alvoBruto);
+  if (!Number.isFinite(alvo) || alvo <= 0) {
+    notificar('Informe um valor alvo maior que zero.');
+    return;
+  }
+  meta.nome = nome.slice(0, 60);
+  meta.alvo = alvo;
+  atualizarTudo();
+  notificar('Meta atualizada.');
+}
+
 function removerMeta(id) {
   const meta = estado.metas.find((m) => m.id === id);
   if (!meta || !confirm(`Excluir a meta "${meta.nome}"?`)) return;

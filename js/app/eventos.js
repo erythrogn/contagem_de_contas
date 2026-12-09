@@ -92,6 +92,8 @@ function vincularEventos() {
     .getElementById('listaCategorias')
     .addEventListener('click', (evento) => {
       const botao = evento.target.closest('[data-remover-categoria]');
+      const renomear = evento.target.closest('[data-renomear-categoria]');
+      if (renomear) renomearCategoria(renomear.dataset.renomearCategoria);
       if (botao) removerCategoria(botao.dataset.removerCategoria);
     });
   document.getElementById('formMeta').addEventListener('submit', criarMeta);
@@ -99,6 +101,8 @@ function vincularEventos() {
     if (evento.target.matches('.meta-depositar')) depositarMeta(evento);
   });
   document.getElementById('listaMetas').addEventListener('click', (evento) => {
+    const editar = evento.target.closest('[data-meta-editar]');
+    if (editar) editarMeta(editar.dataset.metaEditar);
     const botao = evento.target.closest('[data-meta-remover]');
     if (botao) removerMeta(botao.dataset.metaRemover);
   });
@@ -150,6 +154,8 @@ function vincularEventos() {
     .getElementById('campoQuantidade')
     .addEventListener('input', atualizarDicaParcelas);
   document.getElementById('listaContas').addEventListener('click', (evento) => {
+    const editar = evento.target.closest('[data-editar-conta]');
+    if (editar) editarConta(editar.dataset.editarConta);
     const botao = evento.target.closest('[data-editar-limite]');
     if (botao) editarLimiteCartao(botao.dataset.editarLimite);
   });

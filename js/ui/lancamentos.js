@@ -45,6 +45,9 @@ function renderizarListaLancamentos() {
   document.getElementById('contadorLancamentos').textContent = String(
     lista.length,
   );
+  const { receitas, despesas } = totalDe(lista);
+  document.getElementById('totaisLancamentos').textContent =
+    `Receitas ${moeda(receitas)} · Despesas ${moeda(despesas)} · Resultado ${moeda(receitas - despesas)}`;
   const alvo = document.getElementById('listaLancamentos');
   if (!lista.length) {
     alvo.innerHTML = `<div class="vazio">${icone('calendar')}<span>Nenhum lançamento encontrado neste mês.</span></div>`;

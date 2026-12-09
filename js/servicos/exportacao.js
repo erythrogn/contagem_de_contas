@@ -7,6 +7,7 @@ function gerarCsv() {
     'Categoria',
     'Conta',
     'Conta destino',
+    'Forma',
     'Situação',
   ];
   const campo = (valor) => `"${String(valor ?? '').replace(/"/g, '""')}"`;
@@ -20,7 +21,12 @@ function gerarCsv() {
       l.tipo === 'transferencia' ? '' : nomeCategoria(l.categoriaId),
       nomeConta(l.contaId),
       l.tipo === 'transferencia' ? nomeConta(l.contaDestinoId) : '',
-      l.pago ? 'Pago' : 'Pendente',
+      l.tipo === 'despesa'
+        ? lancamentoNoCartao(l)
+          ? 'Crédito'
+          : 'Débito'
+        : '',
+      rotuloStatus(statusLancamento(l)),
     ]);
   return (
     '﻿' +

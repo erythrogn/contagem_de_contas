@@ -15,10 +15,11 @@ function renderizarGerenciamento() {
       const detalhe = cartao
         ? `Cartão de crédito · limite ${moeda(c.limite)}`
         : `Conta · saldo inicial ${moeda(c.saldoInicial)}`;
-      const editar = cartao
-        ? `<button type="button" class="botao botao-icone botao-discreto" data-editar-limite="${escapar(c.id)}" title="Editar limite" aria-label="Editar limite de ${escapar(c.nome)}">${icone('pencil')}</button>`
+      const editarLimite = cartao
+        ? `<button type="button" class="botao botao-icone botao-discreto" data-editar-limite="${escapar(c.id)}" title="Editar limite" aria-label="Editar limite de ${escapar(c.nome)}">${icone('gauge')}</button>`
         : '';
-      return `<div class="linha-simples"><span class="texto"><strong>${escapar(c.nome)}</strong><span class="ajuda">${detalhe}</span></span><div class="acoes-linha">${editar}<button type="button" class="botao botao-icone botao-discreto" data-remover-conta="${escapar(c.id)}" title="Remover" aria-label="Remover conta ${escapar(c.nome)}">${icone('trash-2')}</button></div></div>`;
+      const editar = `<button type="button" class="botao botao-icone botao-discreto" data-editar-conta="${escapar(c.id)}" title="Editar" aria-label="Editar ${escapar(c.nome)}">${icone('pencil')}</button>`;
+      return `<div class="linha-simples"><span class="texto"><strong>${escapar(c.nome)}</strong><span class="ajuda">${detalhe}</span></span><div class="acoes-linha">${editarLimite}${editar}<button type="button" class="botao botao-icone botao-discreto" data-remover-conta="${escapar(c.id)}" title="Remover" aria-label="Remover conta ${escapar(c.nome)}">${icone('trash-2')}</button></div></div>`;
     })
     .join('');
   document.getElementById('listaCategorias').innerHTML = TIPOS_CATEGORIA.map(
@@ -27,7 +28,7 @@ function renderizarGerenciamento() {
       const linhas = itens
         .map(
           (c) =>
-            `<div class="linha-simples"><span class="texto"><strong>${icone(iconeCategoria(c.nome))}${escapar(c.nome)}</strong></span><button type="button" class="botao botao-icone botao-discreto" data-remover-categoria="${escapar(c.id)}" title="Remover" aria-label="Remover categoria ${escapar(c.nome)}">${icone('trash-2')}</button></div>`,
+            `<div class="linha-simples"><span class="texto"><strong>${icone(iconeCategoria(c.nome))}${escapar(c.nome)}</strong></span><div class="acoes-linha"><button type="button" class="botao botao-icone botao-discreto" data-renomear-categoria="${escapar(c.id)}" title="Renomear" aria-label="Renomear categoria ${escapar(c.nome)}">${icone('pencil')}</button><button type="button" class="botao botao-icone botao-discreto" data-remover-categoria="${escapar(c.id)}" title="Remover" aria-label="Remover categoria ${escapar(c.nome)}">${icone('trash-2')}</button></div></div>`,
         )
         .join('');
       return `<p class="subtitulo-grupo">${tipo === 'receita' ? 'Receitas' : 'Despesas'}</p>${linhas || '<p class="ajuda">Nenhuma categoria.</p>'}`;

@@ -1,7 +1,9 @@
-function nomeJaExiste(lista, nome) {
+function nomeJaExiste(lista, nome, ignorarId = null) {
   const normalizado = nome.toLocaleLowerCase('pt-BR');
   return lista.some(
-    (item) => item.nome.toLocaleLowerCase('pt-BR') === normalizado,
+    (item) =>
+      item.id !== ignorarId &&
+      item.nome.toLocaleLowerCase('pt-BR') === normalizado,
   );
 }
 
@@ -37,6 +39,63 @@ function adicionarConta(evento) {
   document.getElementById('formConta').reset();
   atualizarFormularioConta();
   atualizarTudo();
+}
+
+function editarConta(id) {
+  const conta = estado.contas.find((c) => c.id === id);
+  if (!conta) return;
+  const bruto = prompt('Nome da conta', conta.nome);
+  if (bruto === null) return;
+  const nome = bruto.trim();
+  if (!nome) {
+    notificar('Informe o nome da conta.');
+    return;
+  }
+  if (nomeJaExiste(estado.contas, nome, id)) {
+    notificar('Já existe uma conta com este nome.');
+    return;
+  }
+  if (!ehCartao(conta)) {
+    const saldoBruto = prompt(
+      `Saldo inicial de ${nome} (R$)`,
+      (conta.saldoInicial / 100).toFixed(2).replace('.', ','),
+    );
+    if (saldoBruto === null) return;
+    const saldo = lerValor(saldoBruto);
+    if (!Number.isFinite(saldo)) {
+      notificar('Saldo inicial inválido.');
+      return;
+    }
+    conta.saldoInicial = saldo;
+  }
+  conta.nome = nome.slice(0, 60);
+  atualizarTudo();
+  notificar('Conta atualizada.');
+}
+
+function renomearCategoria(id) {
+  const categoria = estado.categorias.find((c) => c.id === id);
+  if (!categoria) return;
+  const bruto = prompt('Novo nome da categoria', categoria.nome);
+  if (bruto === null) return;
+  const nome = bruto.trim();
+  if (!nome) {
+    notificar('Informe o nome da categoria.');
+    return;
+  }
+  if (
+    nomeJaExiste(
+      estado.categorias.filter((c) => c.tipo === categoria.tipo),
+      nome,
+      id,
+    )
+  ) {
+    notificar('Já existe uma categoria com este nome.');
+    return;
+  }
+  categoria.nome = nome.slice(0, 60);
+  atualizarTudo();
+  notificar('Categoria renomeada.');
 }
 
 function editarLimiteCartao(id) {
