@@ -3,6 +3,7 @@ function renderizarTudo() {
   aplicarLayoutPainel();
   renderizarSeletores();
   renderizarResumo();
+  renderizarAvisos();
   renderizarListaLancamentos();
   renderizarGraficoCategorias();
   renderizarSaldos();

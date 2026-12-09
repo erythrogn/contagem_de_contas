@@ -1,0 +1,28 @@
+.lista-avisos {
+  display: grid;
+  gap: 8px;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  background: rgba(127, 127, 127, 0.1);
+  border-left: 4px solid var(--azul-texto, #3b6fb6);
+}
+
+.aviso:hover {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+.aviso-alerta {
+  border-left-color: #d9534f;
+}
+
+.aviso-atencao {
+  border-left-color: #e0a100;
+}

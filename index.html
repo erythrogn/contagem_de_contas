@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="css/componentes/lancamentos.css">
 <link rel="stylesheet" href="css/componentes/graficos.css">
 <link rel="stylesheet" href="css/componentes/listas.css">
-<link rel="stylesheet" href="css/componentes/popit.css">
+<link rel="stylesheet" href="css/componentes/avisos.css">
 <link rel="stylesheet" href="css/componentes/feedback.css">
 <link rel="stylesheet" href="css/componentes/menu.css">
 <link rel="stylesheet" href="css/responsivo.css">
@@ -94,11 +94,11 @@
 <button id="personalizarPainel" class="botao botao-discreto nao-imprimir" type="button" aria-pressed="false"></button>
 </div>
 <section class="painel-blocos" id="painelBlocos">
+<div class="bloco bloco-painel" data-bloco="avisos"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="bell" aria-hidden="true"></i></span><h2 class="bloco-titulo">Avisos</h2></div><span class="badge" id="contadorAvisos">0</span></div><div class="lista-avisos" id="listaAvisos" aria-live="polite"></div></div>
 <div class="bloco bloco-painel" data-bloco="saldos"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="landmark" aria-hidden="true"></i></span><h2 class="bloco-titulo" id="tituloSaldos">Saldos por conta</h2></div></div><div class="lista-simples" id="listaSaldos"></div></div>
 <div class="bloco bloco-painel" data-bloco="categorias-despesa"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-pessego"><i data-lucide="chart-column" aria-hidden="true"></i></span><h2 class="bloco-titulo">Despesas por categoria</h2></div></div><div id="graficoCategorias"></div></div>
 <div class="bloco bloco-painel" data-bloco="evolucao"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-azul"><i data-lucide="trending-up" aria-hidden="true"></i></span><h2 class="bloco-titulo">Evolução do saldo (12 meses)</h2></div></div><div class="area-grafico"><canvas id="graficoSaldo" aria-label="Evolução do saldo"></canvas></div></div>
 <div class="bloco bloco-painel" data-bloco="receitas-despesas"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-menta"><i data-lucide="scale" aria-hidden="true"></i></span><h2 class="bloco-titulo">Receitas x despesas (6 meses)</h2></div></div><div class="area-grafico"><canvas id="graficoFluxo" aria-label="Receitas e despesas por mês"></canvas></div><p class="ajuda" id="avisoGraficos" hidden>Gráficos indisponíveis: não foi possível carregar a biblioteca.</p></div>
-<div class="bloco bloco-painel" data-bloco="pop-it"><div class="bloco-cabecalho"><div class="titulo-bloco"><span class="chip chip-menta"><i data-lucide="circle-dot" aria-hidden="true"></i></span><h2 class="bloco-titulo">Pop it</h2></div><span class="badge" id="contadorPopIt">0/25</span></div><p class="ajuda">Estoure as bolhas para relaxar. Clique de novo para empurrar a bolha de volta.</p><div class="popit" id="popit"></div><div class="popit-acoes"><button id="somPopIt" type="button" class="botao botao-discreto" aria-pressed="true"><i data-lucide="volume-2" aria-hidden="true"></i><span>Som ligado</span></button><button id="reiniciarPopIt" type="button" class="botao botao-discreto"><i data-lucide="rotate-ccw" aria-hidden="true"></i><span>Reiniciar</span></button></div></div>
 </section>
 </section>
 <section class="pagina" data-pagina="lancamentos" hidden>
@@ -239,6 +239,7 @@
 <script src="js/dominio/painel.js"></script>
 <script src="js/dominio/lancamentos.js"></script>
 <script src="js/dominio/reserva.js"></script>
+<script src="js/dominio/avisos.js"></script>
 <script src="js/dominio/recorrencias.js"></script>
 <script src="js/dominio/cartoes.js"></script>
 <script src="js/servicos/cache.js"></script>
@@ -265,7 +266,7 @@
 <script src="js/ui/menu.js"></script>
 <script src="js/ui/navegacao.js"></script>
 <script src="js/ui/renderizacao.js"></script>
-<script src="js/ui/popit.js"></script>
+<script src="js/ui/avisos.js"></script>
 <script src="js/acoes/lancamentos.js"></script>
 <script src="js/acoes/planejamento.js"></script>
 <script src="js/acoes/cadastros.js"></script>

@@ -167,14 +167,6 @@ function vincularEventos() {
       if (evento.target.closest('[data-migrar-faturas]'))
         migrarPagamentosDeFatura();
     });
-  document.getElementById('popit').addEventListener('click', alternarBolha);
-  document
-    .getElementById('reiniciarPopIt')
-    .addEventListener('click', reiniciarPopIt);
-  document
-    .getElementById('somPopIt')
-    .addEventListener('click', alternarSomPopIt);
-  renderizarPopIt();
   window.addEventListener('pagehide', () => {
     clearTimeout(temporizadorLocal);
     salvarCache();
