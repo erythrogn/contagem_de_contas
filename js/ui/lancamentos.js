@@ -37,6 +37,8 @@ function subtituloLancamento(l) {
   if (l.tipo === 'despesa')
     partes.push(lancamentoNoCartao(l) ? 'Crédito' : 'Débito', rotuloForma(l));
   else if (l.recorrenciaId) partes.push('Recorrente');
+  if (l.interno)
+    partes.push(`${rotuloInterno(l.interno)} (não entra no resultado)`);
   return partes.join(' · ');
 }
 

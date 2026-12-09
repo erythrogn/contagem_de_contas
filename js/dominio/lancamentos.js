@@ -30,7 +30,7 @@ function lancamentosDoMes(mes) {
 function gastosPorCategoria(mes) {
   const gastos = new Map();
   lancamentosDoMes(mes)
-    .filter((l) => l.tipo === 'despesa')
+    .filter((l) => l.tipo === 'despesa' && !l.interno)
     .forEach((l) => {
       gastos.set(l.categoriaId, (gastos.get(l.categoriaId) || 0) + l.valor);
     });
@@ -50,6 +50,7 @@ function orcamentosEstourados(mes) {
 function totalDe(lista) {
   return lista.reduce(
     (total, l) => {
+      if (l.interno) return total;
       if (l.tipo === 'receita') total.receitas += l.valor;
       else if (l.tipo === 'despesa') total.despesas += l.valor;
       return total;
@@ -61,7 +62,12 @@ function totalDe(lista) {
 function pendentesDoMes(mes) {
   return lancamentosDoMes(mes).reduce(
     (total, l) => {
-      if (l.pago || l.tipo === 'transferencia' || lancamentoNoCartao(l))
+      if (
+        l.pago ||
+        l.interno ||
+        l.tipo === 'transferencia' ||
+        lancamentoNoCartao(l)
+      )
         return total;
       if (l.tipo === 'receita') total.receber += l.valor;
       else total.pagar += l.valor;

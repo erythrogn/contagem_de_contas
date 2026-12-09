@@ -13,15 +13,10 @@ function categoriaDeMovimento(nome, tipo) {
 }
 
 function mediaMensalDespesas(mes, quantidadeMeses = 3) {
-  const aporte = estado.categorias.find(
-    (c) => c.tipo === 'despesa' && c.nome === NOME_CATEGORIA_APORTE,
-  );
   let total = 0;
   for (let i = 1; i <= quantidadeMeses; i++) {
     total += lancamentosDoMes(deslocarMes(mes, -i))
-      .filter(
-        (l) => l.tipo === 'despesa' && (!aporte || l.categoriaId !== aporte.id),
-      )
+      .filter((l) => l.tipo === 'despesa' && !l.interno)
       .reduce((soma, l) => soma + l.valor, 0);
   }
   return Math.round(total / quantidadeMeses);
@@ -72,6 +67,7 @@ function registrarMovimentoMeta(meta, tipo, valor, conta, data = hojeIso()) {
     recorrenciaId: null,
     pagamentoFatura: false,
     parcela: null,
+    interno: retirar ? 'resgate' : 'aporte',
   };
   estado.lancamentos.push(lancamento);
   meta.atual += retirar ? -valor : valor;
@@ -123,4 +119,10 @@ function sincronizarMovimentoMeta(original, novo) {
   movimento.data = novo.data;
   movimento.contaId = novo.contaId;
   return true;
+}
+
+function rotuloInterno(interno) {
+  if (interno === 'aporte') return 'Aporte em meta';
+  if (interno === 'resgate') return 'Resgate de meta';
+  return 'Ajuste de saldo';
 }

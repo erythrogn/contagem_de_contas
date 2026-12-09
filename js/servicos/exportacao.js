@@ -16,7 +16,7 @@ function gerarCsv() {
     .map((l) => [
       formatarDataLonga(l.data),
       l.descricao,
-      rotuloTipo(l.tipo),
+      l.interno ? rotuloInterno(l.interno) : rotuloTipo(l.tipo),
       (l.valor / 100).toFixed(2).replace('.', ','),
       l.tipo === 'transferencia' ? '' : nomeCategoria(l.categoriaId),
       nomeConta(l.contaId),

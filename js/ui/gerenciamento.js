@@ -19,7 +19,7 @@ function renderizarGerenciamento() {
         ? `<button type="button" class="botao botao-icone botao-discreto" data-editar-limite="${escapar(c.id)}" title="Editar limite" aria-label="Editar limite de ${escapar(c.nome)}">${icone('gauge')}</button>`
         : '';
       const editar = `<button type="button" class="botao botao-icone botao-discreto" data-editar-conta="${escapar(c.id)}" title="Editar" aria-label="Editar ${escapar(c.nome)}">${icone('pencil')}</button>`;
-      return `<div class="linha-simples"><span class="texto"><strong>${escapar(c.nome)}</strong><span class="ajuda">${detalhe}</span></span><div class="acoes-linha">${editarLimite}${editar}<button type="button" class="botao botao-icone botao-discreto" data-remover-conta="${escapar(c.id)}" title="Remover" aria-label="Remover conta ${escapar(c.nome)}">${icone('trash-2')}</button></div></div>`;
+      return `<div class="linha-simples"><span class="texto"><strong>${escapar(c.nome)}</strong><span class="ajuda">${detalhe}</span></span><div class="acoes-linha">${cartao ? '' : `<button type="button" class="botao botao-icone botao-discreto" data-atualizar-saldo="${escapar(c.id)}" title="Atualizar saldo" aria-label="Atualizar saldo de ${escapar(c.nome)}">${icone('wallet')}</button>`}${editarLimite}${editar}<button type="button" class="botao botao-icone botao-discreto" data-remover-conta="${escapar(c.id)}" title="Remover" aria-label="Remover conta ${escapar(c.nome)}">${icone('trash-2')}</button></div></div>`;
     })
     .join('');
   document.getElementById('listaCategorias').innerHTML = TIPOS_CATEGORIA.map(

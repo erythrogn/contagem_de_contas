@@ -167,6 +167,14 @@ function vincularEventos() {
       if (evento.target.closest('[data-migrar-faturas]'))
         migrarPagamentosDeFatura();
     });
+  document.getElementById('listaSaldos').addEventListener('click', (evento) => {
+    const botao = evento.target.closest('[data-atualizar-saldo]');
+    if (botao) atualizarSaldoConta(botao.dataset.atualizarSaldo);
+  });
+  document.getElementById('listaContas').addEventListener('click', (evento) => {
+    const botao = evento.target.closest('[data-atualizar-saldo]');
+    if (botao) atualizarSaldoConta(botao.dataset.atualizarSaldo);
+  });
   window.addEventListener('pagehide', () => {
     clearTimeout(temporizadorLocal);
     salvarCache();

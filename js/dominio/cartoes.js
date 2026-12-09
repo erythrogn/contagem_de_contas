@@ -89,7 +89,7 @@ function resumoCartoes() {
 
 function divisaoDespesas(lista) {
   return lista
-    .filter((l) => l.tipo === 'despesa')
+    .filter((l) => l.tipo === 'despesa' && !l.interno)
     .reduce(
       (total, l) => {
         if (lancamentoNoCartao(l)) total.credito += l.valor;

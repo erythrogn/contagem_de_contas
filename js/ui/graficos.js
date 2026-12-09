@@ -6,7 +6,7 @@ function renderizarGraficoCategorias() {
   const alvo = document.getElementById('graficoCategorias');
   const porCategoria = new Map();
   lancamentosDoMes(mesReferencia)
-    .filter((l) => l.tipo === 'despesa')
+    .filter((l) => l.tipo === 'despesa' && !l.interno)
     .forEach((l) => {
       porCategoria.set(
         l.categoriaId,

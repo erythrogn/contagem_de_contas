@@ -89,6 +89,9 @@ function normalizarEstado(dados) {
       pago: l.pago !== false,
       recorrenciaId: l.recorrenciaId ? String(l.recorrenciaId) : null,
       pagamentoFatura: l.pagamentoFatura === true,
+      interno: ['aporte', 'resgate', 'ajuste'].includes(l.interno)
+        ? l.interno
+        : null,
       parcela:
         l.parcela && Number.isInteger(l.parcela.numero)
           ? { numero: l.parcela.numero, total: inteiroSeguro(l.parcela.total) }

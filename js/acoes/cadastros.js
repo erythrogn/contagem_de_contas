@@ -175,3 +175,43 @@ function removerCategoria(id) {
   delete estado.orcamentos[id];
   atualizarTudo();
 }
+
+function atualizarSaldoConta(id) {
+  const conta = estado.contas.find((c) => c.id === id);
+  if (!conta || ehCartao(conta)) return;
+  const atual = saldosPorConta(hojeIso()).find((item) => item.conta.id === id);
+  const saldoAtual = atual ? atual.saldo : 0;
+  const bruto = prompt(
+    `Saldo atual de ${conta.nome} (R$). A diferença será lançada como ajuste de saldo.`,
+    (saldoAtual / 100).toFixed(2).replace('.', ','),
+  );
+  if (bruto === null) return;
+  const informado = lerValor(bruto);
+  if (!Number.isFinite(informado)) {
+    notificar('Informe um saldo válido.');
+    return;
+  }
+  const diferenca = informado - saldoAtual;
+  if (diferenca === 0) {
+    notificar('O saldo já está igual ao informado.');
+    return;
+  }
+  const tipo = diferenca > 0 ? 'receita' : 'despesa';
+  estado.lancamentos.push({
+    id: novoId(),
+    data: hojeIso(),
+    descricao: 'Ajuste de saldo',
+    valor: Math.abs(diferenca),
+    tipo,
+    contaId: conta.id,
+    contaDestinoId: null,
+    categoriaId: categoriaDeMovimento('Ajuste de saldo', tipo),
+    pago: true,
+    recorrenciaId: null,
+    pagamentoFatura: false,
+    parcela: null,
+    interno: 'ajuste',
+  });
+  atualizarTudo();
+  notificar(`Saldo de ${conta.nome} atualizado para ${moeda(informado)}.`);
+}
