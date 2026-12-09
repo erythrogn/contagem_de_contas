@@ -16,6 +16,7 @@ async function concluirEntrada() {
 }
 
 async function abrirAreaTrabalho() {
+  document.body.classList.add('logado');
   document.getElementById('telaEntrada').hidden = true;
   document.getElementById('aplicativo').hidden = false;
   document.getElementById('acoesDados').hidden = false;
@@ -35,6 +36,7 @@ function mostrarEntrada(mensagem) {
   usuario = null;
   tokenAcesso = null;
   validadeToken = 0;
+  document.body.classList.remove('logado');
   document.getElementById('telaEntrada').hidden = false;
   document.getElementById('aplicativo').hidden = true;
   document.getElementById('acoesDados').hidden = true;

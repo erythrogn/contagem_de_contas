@@ -1,84 +1,84 @@
-@media (max-width: 1040px) {
+@media (max-width: 1100px) {
   .resumo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+@media (max-width: 1000px) {
+  .grade-duas,
+  .grade-duas-igual {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grade-duas > .bloco-painel:first-child {
+    position: static;
+  }
+}
+
 @media (max-width: 960px) {
+  body.logado .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .topo {
+    padding: 14px 16px 12px;
+  }
+  .topo-titulo p {
+    display: none;
+  }
+  .topo-titulo h2 {
+    font-size: 20px;
+  }
+  .topo-titulo {
+    flex: 1;
+  }
+  .topo-acoes {
+    width: 100%;
+  }
+  .topo-acoes .barra-mes {
+    justify-content: center;
+  }
+  .painel {
+    padding: 12px 14px 48px;
+  }
   .painel-blocos {
     grid-template-columns: minmax(0, 1fr);
   }
-
   .controles-bloco [data-acao-bloco='largura'] {
     display: none;
   }
-
   .grade {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 560px) {
-  .cabecalho-titulo p {
-    display: none;
-  }
-
-  .cabecalho {
-    padding: 10px 14px 8px;
-    gap: 8px;
-    min-height: 0;
-  }
-
-  .marca {
-    gap: 10px;
-  }
-
-  .marca-icone {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-  }
-
-  .cabecalho-titulo h1 {
-    font-size: 15px;
-  }
-
   .resumo {
     gap: 10px;
   }
-
   .cartao-resumo {
     padding: 16px;
   }
-
   .cartao-resumo .valor {
     font-size: 17px;
   }
-
   .bloco {
     padding: 18px;
   }
-
   .filtros {
     grid-template-columns: 1fr;
   }
-
   .formulario-linha,
   .formulario-meta,
   .formulario-conta,
   .bloco-interno {
     grid-template-columns: 1fr;
   }
-
   .linha-lancamento {
     grid-template-columns: 44px minmax(0, 1fr) auto;
   }
-
   .acoes-linha {
     grid-column: 2/-1;
     justify-content: flex-start;
   }
-
   .opcao-segmento span {
     font-size: 12px;
   }

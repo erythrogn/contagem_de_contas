@@ -9,12 +9,17 @@
   body {
     background: #ffffff;
   }
-  .cabecalho,
+  .topo,
+  .barra-lateral,
+  .fundo-menu,
   .nao-imprimir,
   .notificacao,
   .tela-entrada,
   .indicador-salvo {
     display: none !important;
+  }
+  .shell {
+    display: block !important;
   }
   .painel {
     padding: 0;

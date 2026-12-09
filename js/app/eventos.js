@@ -1,5 +1,9 @@
 function vincularEventos() {
   vincularMenu();
+  window.addEventListener('hashchange', () => {
+    renderizarNavegacao();
+    window.scrollTo({ top: 0 });
+  });
   document.getElementById('entrarGoogle').addEventListener('click', entrar);
   document.getElementById('sair').addEventListener('click', sair);
   document

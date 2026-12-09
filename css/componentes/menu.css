@@ -1,80 +1,148 @@
 .botao-menu {
   display: none;
 }
-
-.titulo-menu {
-  display: none;
-}
-
 .fundo-menu {
   position: fixed;
   inset: 0;
-  z-index: 9;
-  background: rgba(28, 35, 43, 0.32);
+  z-index: 19;
+  background: rgba(28, 35, 43, 0.34);
+  backdrop-filter: blur(2px);
 }
-
-@media (max-width: 560px) {
+.barra-lateral {
+  display: none;
+}
+body.logado .barra-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 24px 16px 18px;
+  background: var(--superficie);
+  box-shadow: 6px 0 18px var(--sombra-escura);
+  overflow-y: auto;
+  z-index: 12;
+}
+.barra-lateral .marca {
+  padding: 0 8px;
+}
+.navegacao-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+}
+.grupo-navegacao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.titulo-grupo {
+  padding: 0 12px;
+  margin-bottom: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--texto-claro);
+}
+.item-navegacao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 12px 6px 6px;
+  border-radius: var(--pilula);
+  color: var(--texto-medio);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.item-navegacao:hover {
+  color: var(--texto);
+  background: var(--canvas);
+}
+.item-navegacao:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+.icone-nav {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+  box-shadow: var(--sombra-baixa);
+}
+.icone-nav svg.lucide {
+  width: 17px;
+  height: 17px;
+}
+.texto-nav {
+  flex: 1;
+  min-width: 0;
+}
+.item-navegacao[aria-current='page'] {
+  color: var(--texto);
+  font-weight: 600;
+  background: var(--superficie-funda);
+  box-shadow: var(--sombra-funda);
+}
+.item-navegacao[aria-current='page'] .icone-nav {
+  background: var(--azul);
+  color: var(--sobre-azul);
+}
+.badge-nav {
+  min-width: 26px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--pilula);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--menta-suave);
+  color: var(--verde-texto);
+  font-variant-numeric: tabular-nums;
+}
+.badge-nav.alerta {
+  background: var(--pessego);
+  color: var(--terra-texto);
+}
+.barra-lateral-rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+}
+.botao-sair {
+  justify-content: flex-start;
+}
+@media (max-width: 960px) {
   .botao-menu {
     display: inline-flex;
-    position: relative;
-    z-index: 21;
-    margin-left: auto;
   }
-
-  .cabecalho-acoes {
+  body.logado .barra-lateral {
     position: fixed;
     top: 0;
-    right: 0;
     bottom: 0;
+    left: 0;
+    height: auto;
+    width: min(84vw, 300px);
     z-index: 20;
-    width: min(84vw, 320px);
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    gap: 10px;
-    padding: 76px 18px 24px;
-    overflow-y: auto;
-    background: var(--superficie);
-    box-shadow: var(--sombra-alta);
-    transform: translateX(110%);
+    transform: translateX(-110%);
     transition: transform 0.25s ease;
+    box-shadow: var(--sombra-alta);
   }
-
-  .cabecalho-acoes.aberto {
+  body.logado .barra-lateral.aberto {
     transform: none;
-  }
-
-  .cabecalho-acoes > .botao,
-  .acoes-dados .botao {
-    width: 100%;
-    justify-content: flex-start;
-    height: 44px;
-  }
-
-  .acoes-dados {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .titulo-menu {
-    display: block;
-    margin: 14px 4px 2px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--texto-claro);
-  }
-
-  .usuario {
-    margin-top: auto;
-    justify-content: space-between;
-  }
-
-  .nome-usuario {
-    display: block;
-    max-width: none;
   }
 }

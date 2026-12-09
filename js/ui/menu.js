@@ -1,11 +1,11 @@
 function menuMobileAtivo() {
-  return window.matchMedia('(max-width: 560px)').matches;
+  return window.matchMedia('(max-width: 960px)').matches;
 }
 
 function definirMenu(aberto) {
-  const acoes = document.getElementById('cabecalhoAcoes');
+  const barra = document.getElementById('barraLateral');
   const botao = document.getElementById('alternarMenu');
-  acoes.classList.toggle('aberto', aberto);
+  barra.classList.toggle('aberto', aberto);
   document.getElementById('fundoMenu').hidden = !aberto;
   botao.setAttribute('aria-expanded', String(aberto));
   botao.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
@@ -15,7 +15,7 @@ function definirMenu(aberto) {
 
 function alternarMenu() {
   definirMenu(
-    !document.getElementById('cabecalhoAcoes').classList.contains('aberto'),
+    !document.getElementById('barraLateral').classList.contains('aberto'),
   );
 }
 
@@ -27,19 +27,19 @@ function vincularMenu() {
     .getElementById('fundoMenu')
     .addEventListener('click', () => definirMenu(false));
   document
-    .getElementById('cabecalhoAcoes')
+    .getElementById('barraLateral')
     .addEventListener('click', (evento) => {
-      if (evento.target.closest('button') && menuMobileAtivo())
+      if (evento.target.closest('a, button') && menuMobileAtivo())
         definirMenu(false);
     });
   document.addEventListener('keydown', (evento) => {
     const aberto = document
-      .getElementById('cabecalhoAcoes')
+      .getElementById('barraLateral')
       .classList.contains('aberto');
     if (evento.key === 'Escape' && aberto) definirMenu(false);
   });
   window
-    .matchMedia('(min-width: 561px)')
+    .matchMedia('(min-width: 961px)')
     .addEventListener('change', (evento) => {
       if (evento.matches) definirMenu(false);
     });

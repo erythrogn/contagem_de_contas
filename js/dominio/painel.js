@@ -1,19 +1,11 @@
 const BLOCOS_PAINEL = [
-  { id: 'formulario', nome: 'Novo lançamento' },
-  { id: 'lancamentos', nome: 'Lançamentos do mês' },
-  { id: 'categorias-despesa', nome: 'Despesas por categoria' },
   { id: 'saldos', nome: 'Saldos por conta' },
-  { id: 'cartoes', nome: 'Cartões de crédito' },
+  { id: 'categorias-despesa', nome: 'Despesas por categoria' },
   { id: 'evolucao', nome: 'Evolução do saldo' },
   { id: 'receitas-despesas', nome: 'Receitas x despesas' },
-  { id: 'orcamento', nome: 'Orçamento mensal' },
-  { id: 'metas', nome: 'Metas de economia' },
-  { id: 'contas', nome: 'Contas' },
-  { id: 'categorias', nome: 'Categorias' },
-  { id: 'recorrencias', nome: 'Recorrências e parcelamentos' },
 ];
 
-const LARGOS_PADRAO = ['evolucao', 'recorrencias'];
+const LARGOS_PADRAO = ['evolucao'];
 
 function painelPadrao() {
   return {

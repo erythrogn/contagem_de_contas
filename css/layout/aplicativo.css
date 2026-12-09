@@ -1,0 +1,102 @@
+body.logado .shell {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.shell {
+  min-height: 100vh;
+}
+.conteudo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+body:not(.logado) .topo {
+  display: none;
+}
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 22px 32px 18px;
+  background: var(--canvas);
+}
+.topo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.topo-titulo h2 {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.topo-titulo p {
+  font-size: 13px;
+  color: var(--texto-medio);
+  margin-top: 2px;
+}
+.topo-acoes {
+  min-width: 0;
+}
+.painel {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 8px 32px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.pagina[hidden] {
+  display: none !important;
+}
+.grade-duas {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+  gap: 20px;
+  align-items: start;
+}
+.grade-duas-igual {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grade-duas > .bloco-painel:first-child {
+  position: sticky;
+  top: 112px;
+}
+.barra-painel-acoes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.barra-painel-acoes .ajuda {
+  max-width: 560px;
+}
+.acoes-config {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bloco-texto {
+  font-size: 13px;
+  color: var(--texto-medio);
+  margin-top: 14px;
+}
+.bloco-grande {
+  min-width: 0;
+}

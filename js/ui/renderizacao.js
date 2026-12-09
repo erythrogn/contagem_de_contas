@@ -1,4 +1,5 @@
 function renderizarTudo() {
+  renderizarNavegacao();
   aplicarLayoutPainel();
   renderizarSeletores();
   renderizarResumo();
