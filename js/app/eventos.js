@@ -106,6 +106,8 @@ function vincularEventos() {
     .addEventListener('click', (evento) => {
       const botao = evento.target.closest('[data-recorrencia-remover]');
       if (botao) removerRecorrencia(botao.dataset.recorrenciaRemover);
+      if (evento.target.closest('[data-limpar-duplicadas]'))
+        limparRecorrenciasDuplicadas();
     });
   document
     .getElementById('personalizarPainel')
@@ -152,6 +154,8 @@ function vincularEventos() {
     .addEventListener('click', (evento) => {
       const botao = evento.target.closest('[data-pagar-fatura]');
       if (botao) pagarFatura(botao.dataset.pagarFatura);
+      if (evento.target.closest('[data-migrar-faturas]'))
+        migrarPagamentosDeFatura();
     });
   window.addEventListener('pagehide', () => {
     clearTimeout(temporizadorLocal);

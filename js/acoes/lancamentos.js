@@ -84,12 +84,7 @@ function enviarFormulario(evento) {
     return;
   }
   if (edicaoId) {
-    const indice = estado.lancamentos.findIndex((l) => l.id === edicaoId);
-    if (indice >= 0)
-      estado.lancamentos[indice] = {
-        ...estado.lancamentos[indice],
-        ...resultado.lancamento,
-      };
+    if (!salvarEdicao(resultado.lancamento)) return;
     notificar('Lançamento atualizado.');
   } else {
     const repeticao =
@@ -99,6 +94,23 @@ function enviarFormulario(evento) {
     if (repeticao.erro) {
       mostrarErro(repeticao.erro);
       return;
+    }
+    if (repeticao.modo === 'recorrente') {
+      const { descricao, valor, data } = resultado.lancamento;
+      const dia = Number(data.slice(8, 10));
+      const chave = chaveRecorrencia(descricao, valor, dia);
+      if (
+        estado.recorrencias.some(
+          (r) =>
+            r.modo === 'recorrente' &&
+            chaveRecorrencia(r.descricao, r.valor, r.diaDoMes) === chave,
+        )
+      ) {
+        mostrarErro(
+          `Já existe uma recorrência "${descricao}" de ${moeda(valor)} no dia ${dia}. Ela não será duplicada.`,
+        );
+        return;
+      }
     }
     const cartao = estado.contas.find(
       (c) => c.id === resultado.lancamento.contaId,
@@ -161,6 +173,16 @@ function alternarPagamento(id) {
   notificar(lancamento.pago ? 'Marcado como pago.' : 'Marcado como pendente.');
 }
 
+function removerRecorrenciaSemAviso(id) {
+  estado.recorrencias = estado.recorrencias.filter((r) => r.id !== id);
+  estado.lancamentos = estado.lancamentos.filter(
+    (l) => !(l.recorrenciaId === id && statusLancamento(l) !== 'pago'),
+  );
+  estado.lancamentos.forEach((l) => {
+    if (l.recorrenciaId === id) l.recorrenciaId = null;
+  });
+}
+
 function removerRecorrencia(id) {
   const rec = estado.recorrencias.find((r) => r.id === id);
   if (
@@ -170,15 +192,97 @@ function removerRecorrencia(id) {
     )
   )
     return;
-  estado.recorrencias = estado.recorrencias.filter((r) => r.id !== id);
-  estado.lancamentos = estado.lancamentos.filter(
-    (l) => !(l.recorrenciaId === id && !l.pago),
-  );
-  estado.lancamentos.forEach((l) => {
-    if (l.recorrenciaId === id) l.recorrenciaId = null;
-  });
+  removerRecorrenciaSemAviso(id);
   if (edicaoId && !estado.lancamentos.some((l) => l.id === edicaoId))
     sairEdicao();
   atualizarTudo();
   notificar('Recorrência excluída.');
+}
+
+function limparRecorrenciasDuplicadas() {
+  const duplicadas = recorrenciasDuplicadas();
+  if (!duplicadas.length) {
+    notificar('Não há recorrências duplicadas.');
+    return;
+  }
+  if (
+    !confirm(
+      `Remover ${duplicadas.length} recorrência(s) duplicada(s)? Os lançamentos pendentes delas serão removidos. Os já pagos são mantidos no histórico.`,
+    )
+  )
+    return;
+  duplicadas.forEach((rec) => removerRecorrenciaSemAviso(rec.id));
+  if (edicaoId && !estado.lancamentos.some((l) => l.id === edicaoId))
+    sairEdicao();
+  atualizarTudo();
+  notificar(`${duplicadas.length} recorrência(s) duplicada(s) removida(s).`);
+}
+
+function converterEmTransferencia(lancamento, contaDestinoId) {
+  if (lancamento.recorrenciaId) {
+    const rec = estado.recorrencias.find(
+      (r) => r.id === lancamento.recorrenciaId,
+    );
+    if (rec) rec.excluidos.push(lancamento.data.slice(0, 7));
+  }
+  Object.assign(lancamento, {
+    tipo: 'transferencia',
+    contaDestinoId,
+    categoriaId: null,
+    recorrenciaId: null,
+    parcela: null,
+  });
+}
+
+function salvarEdicao(dados) {
+  const indice = estado.lancamentos.findIndex((l) => l.id === edicaoId);
+  if (indice < 0) return true;
+  const original = estado.lancamentos[indice];
+  const novo = { ...original, ...dados };
+  const mudouConta =
+    original.tipo === 'despesa' &&
+    novo.tipo === 'despesa' &&
+    original.contaId !== novo.contaId;
+  const serie =
+    mudouConta && original.recorrenciaId
+      ? estado.recorrencias.find((r) => r.id === original.recorrenciaId)
+      : null;
+  const aplicarSerie =
+    Boolean(serie) &&
+    confirm(
+      'Aplicar a nova conta a todas as parcelas em aberto desta série? OK = parcelas em aberto (do mês atual em diante). Cancelar = somente este lançamento.',
+    );
+  const movidos = aplicarSerie
+    ? estado.lancamentos.filter(
+        (l) =>
+          l.recorrenciaId === serie.id &&
+          l.id !== original.id &&
+          l.data.slice(0, 7) >= mesAtualIso() &&
+          !l.pago,
+      )
+    : [];
+  if (mudouConta && contaEhCartao(novo.contaId)) {
+    const cartao = estado.contas.find((c) => c.id === novo.contaId);
+    const pendente = somaValores([novo, ...movidos].filter(contaNoLimite));
+    const disponivel = cartao.limite - usadoNoCartao(cartao.id);
+    if (
+      pendente > disponivel &&
+      !confirm(
+        `Esta alteração ultrapassa o limite disponível de ${moeda(Math.max(disponivel, 0))} em ${cartao.nome}. Mover mesmo assim?`,
+      )
+    )
+      return false;
+  }
+  if (novo.tipo === 'transferencia' && original.tipo !== 'transferencia')
+    converterEmTransferencia(novo, novo.contaDestinoId);
+  if (novo.tipo === 'despesa' && contaEhCartao(novo.contaId)) novo.pago = false;
+  estado.lancamentos[indice] = novo;
+  if (aplicarSerie) {
+    serie.contaId = novo.contaId;
+    movidos.forEach((l) => {
+      l.contaId = novo.contaId;
+      if (contaEhCartao(novo.contaId)) l.pago = false;
+    });
+  }
+  return true;
 }

@@ -52,8 +52,13 @@ function pendentesDoMes(mes) {
 }
 
 function statusLancamento(lancamento) {
+  if (lancamentoNoCartao(lancamento)) {
+    const conta = estado.contas.find((c) => c.id === lancamento.contaId);
+    return faturaQuitada(conta, lancamento.data.slice(0, 7))
+      ? 'pago'
+      : 'credito';
+  }
   if (lancamento.pago) return 'pago';
-  if (lancamentoNoCartao(lancamento)) return 'credito';
   return lancamento.data < hojeIso() ? 'atrasado' : 'pendente';
 }
 

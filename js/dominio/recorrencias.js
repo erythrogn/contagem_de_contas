@@ -54,3 +54,18 @@ function garantirRecorrencias() {
   });
   return criados;
 }
+
+function chaveRecorrencia(descricao, valor, dia) {
+  return [descricao.trim().toLocaleLowerCase('pt-BR'), valor, dia].join('|');
+}
+
+function recorrenciasDuplicadas() {
+  const vistas = new Set();
+  return estado.recorrencias.filter((r) => {
+    if (r.modo !== 'recorrente') return false;
+    const chave = chaveRecorrencia(r.descricao, r.valor, r.diaDoMes);
+    if (vistas.has(chave)) return true;
+    vistas.add(chave);
+    return false;
+  });
+}

@@ -21,36 +21,17 @@ function despesasDoCartao(conta) {
   );
 }
 
-function faturaDoMes(conta, mes) {
-  const inicio = `${mes}-01`;
-  const fim = fimDoMes(mes);
-  const lista = despesasDoCartao(conta).filter(
-    (l) => l.data >= inicio && l.data <= fim,
-  );
-  const emAberto = lista.filter((l) => !l.pago);
-  return {
-    total: somaValores(lista),
-    aberto: somaValores(emAberto),
-    lancamentos: emAberto,
-  };
-}
-
 function ehRecorrente(l) {
   return Boolean(l.recorrenciaId && !l.parcela);
 }
 
-function composicaoCartao(conta) {
-  const inicio = `${mesReferencia}-01`;
-  const fim = fimDoMes(mesReferencia);
-  const abertas = despesasDoCartao(conta).filter((l) => !l.pago);
-  const noLimite = abertas.filter((l) => !ehRecorrente(l) || l.data <= fim);
-  const anteriores = somaValores(noLimite.filter((l) => l.data < inicio));
-  const doMes = somaValores(
-    noLimite.filter((l) => l.data >= inicio && l.data <= fim),
-  );
-  const futuras = somaValores(noLimite.filter((l) => l.data > fim));
-  const pagamentos = estado.lancamentos.reduce((total, l) => {
-    if (!l.pago || l.pagamentoFatura) return total;
+function contaNoLimite(l) {
+  return !ehRecorrente(l) || l.data <= fimDoMes(mesReferencia);
+}
+
+function creditosDoCartao(conta, dentroDoPeriodo) {
+  return estado.lancamentos.reduce((total, l) => {
+    if (!l.pago || !dentroDoPeriodo(l.data)) return total;
     if (l.tipo === 'transferencia' && l.contaDestinoId === conta.id)
       return total + l.valor;
     if (l.tipo === 'transferencia' && l.contaId === conta.id)
@@ -58,6 +39,32 @@ function composicaoCartao(conta) {
     if (l.tipo === 'receita' && l.contaId === conta.id) return total + l.valor;
     return total;
   }, 0);
+}
+
+function faturaDoMes(conta, mes) {
+  const inicio = `${mes}-01`;
+  const fim = fimDoMes(mes);
+  const dentro = (data) => data >= inicio && data <= fim;
+  const compras = despesasDoCartao(conta).filter((l) => dentro(l.data));
+  const total = somaValores(compras);
+  const pagamentos = creditosDoCartao(conta, dentro);
+  return { total, pagamentos, saldo: total - pagamentos, lancamentos: compras };
+}
+
+function faturaQuitada(conta, mes) {
+  return faturaDoMes(conta, mes).saldo <= 0;
+}
+
+function composicaoCartao(conta) {
+  const inicio = `${mesReferencia}-01`;
+  const fim = fimDoMes(mesReferencia);
+  const naLimite = despesasDoCartao(conta).filter(contaNoLimite);
+  const anteriores = somaValores(naLimite.filter((l) => l.data < inicio));
+  const doMes = somaValores(
+    naLimite.filter((l) => l.data >= inicio && l.data <= fim),
+  );
+  const futuras = somaValores(naLimite.filter((l) => l.data > fim));
+  const pagamentos = creditosDoCartao(conta, () => true);
   const usado = anteriores + doMes + futuras - pagamentos;
   return { anteriores, doMes, futuras, pagamentos, usado };
 }
