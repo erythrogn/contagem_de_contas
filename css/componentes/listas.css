@@ -116,8 +116,29 @@
 }
 .meta-depositar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr) auto;
   gap: 8px;
+}
+.campo-reserva {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lista-movimentos {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+@media (max-width: 560px) {
+  .meta-depositar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .meta-depositar select[name='conta'],
+  .meta-depositar .botao {
+    grid-column: 1 / -1;
+  }
 }
 .meta-depositar .botao {
   height: 42px;

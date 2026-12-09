@@ -161,7 +161,9 @@
 <input id="campoNomeMeta" class="entrada" maxlength="60" placeholder="Nome da meta" autocomplete="off" aria-label="Nome da meta">
 <input id="campoAlvoMeta" class="entrada entrada-mono" inputmode="decimal" placeholder="Valor alvo (R$)" autocomplete="off" aria-label="Valor alvo">
 <button type="submit" class="botao">Criar meta</button>
+<label class="campo-reserva ajuda"><input type="checkbox" id="campoReservaMeta"> Reserva de emergência (mostra quantos meses de despesas ela cobre)</label>
 </form>
+<p class="ajuda" id="coberturaReserva" style="margin:-4px 0 12px"></p>
 <div id="listaMetas"></div>
 </div>
 </div>
@@ -230,6 +232,7 @@
 <script src="js/dominio/estado.js"></script>
 <script src="js/dominio/painel.js"></script>
 <script src="js/dominio/lancamentos.js"></script>
+<script src="js/dominio/reserva.js"></script>
 <script src="js/dominio/recorrencias.js"></script>
 <script src="js/dominio/cartoes.js"></script>
 <script src="js/servicos/cache.js"></script>

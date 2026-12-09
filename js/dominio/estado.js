@@ -151,6 +151,24 @@ function normalizarEstado(dados) {
       nome: m.nome.trim().slice(0, 60),
       alvo: m.alvo,
       atual: inteiroSeguro(m.atual) > 0 ? m.atual : 0,
+      reserva: m.reserva === true,
+      movimentos: (Array.isArray(m.movimentos) ? m.movimentos : [])
+        .filter(
+          (x) =>
+            x &&
+            DATA_ISO.test(x.data) &&
+            ['guardar', 'retirar'].includes(x.tipo) &&
+            Number.isInteger(x.valor) &&
+            x.valor > 0,
+        )
+        .map((x) => ({
+          id: String(x.id || novoId()),
+          data: x.data,
+          tipo: x.tipo,
+          valor: x.valor,
+          contaId: x.contaId ? String(x.contaId) : null,
+          lancamentoId: x.lancamentoId ? String(x.lancamentoId) : null,
+        })),
     }));
   return {
     versao: 2,

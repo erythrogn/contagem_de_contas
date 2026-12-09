@@ -25,7 +25,14 @@ function criarMeta(evento) {
     notificar('Informe um valor alvo maior que zero.');
     return;
   }
-  estado.metas.push({ id: novoId(), nome: nome.slice(0, 60), alvo, atual: 0 });
+  estado.metas.push({
+    id: novoId(),
+    nome: nome.slice(0, 60),
+    alvo,
+    atual: 0,
+    reserva: document.getElementById('campoReservaMeta').checked,
+    movimentos: [],
+  });
   document.getElementById('formMeta').reset();
   atualizarTudo();
   notificar('Meta criada.');
@@ -38,17 +45,57 @@ function depositarMeta(evento) {
   if (!meta) return;
   const valor = lerValor(formulario.elements.valor.value);
   if (!Number.isFinite(valor) || valor <= 0) {
-    notificar('Informe um valor maior que zero para guardar.');
+    notificar('Informe um valor maior que zero.');
     return;
   }
-  meta.atual += valor;
+  const conta = estado.contas.find(
+    (c) => c.id === formulario.elements.conta.value,
+  );
+  if (!conta || ehCartao(conta)) {
+    notificar('Escolha uma conta bancária.');
+    return;
+  }
+  const retirar = formulario.elements.operacao.value === 'retirar';
+  if (retirar && valor > meta.atual) {
+    notificar('O valor é maior que o saldo guardado nesta meta.');
+    return;
+  }
+  const data = hojeIso();
+  const lancamento = {
+    id: novoId(),
+    data,
+    descricao: `${retirar ? 'Resgate' : 'Aporte'}: ${meta.nome}`.slice(0, 80),
+    valor,
+    tipo: retirar ? 'receita' : 'despesa',
+    contaId: conta.id,
+    contaDestinoId: null,
+    categoriaId: categoriaDeMovimento(
+      retirar ? NOME_CATEGORIA_RESGATE : NOME_CATEGORIA_APORTE,
+      retirar ? 'receita' : 'despesa',
+    ),
+    pago: true,
+    recorrenciaId: null,
+    pagamentoFatura: false,
+    parcela: null,
+  };
+  estado.lancamentos.push(lancamento);
+  meta.atual += retirar ? -valor : valor;
+  meta.movimentos = [
+    ...(meta.movimentos || []),
+    {
+      id: novoId(),
+      data,
+      tipo: retirar ? 'retirar' : 'guardar',
+      valor,
+      contaId: conta.id,
+      lancamentoId: lancamento.id,
+    },
+  ];
   formulario.reset();
   atualizarTudo();
-  notificar(
-    meta.atual >= meta.alvo
-      ? `Meta "${meta.nome}" concluída.`
-      : 'Valor guardado na meta.',
-  );
+  if (retirar) notificar(`Resgate registrado em ${conta.nome}.`);
+  else if (meta.atual >= meta.alvo) notificar(`Meta "${meta.nome}" concluída.`);
+  else notificar(`Valor guardado na meta e debitado de ${conta.nome}.`);
 }
 
 function editarMeta(id) {
